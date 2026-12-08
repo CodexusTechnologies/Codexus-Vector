@@ -19,9 +19,13 @@ export const editor = {
   tools: {},
   doc: {
     name: 'Untitled',
-    artboard: { width: 1200, height: 800, background: '#ffffff', transparent: false },
-    swatches: []
+    artboards: [{ name: 'Artboard 1', x: 0, y: 0, width: 1200, height: 800, background: '#ffffff', transparent: false }],
+    activeArtboard: 0,
+    guides: [],
+    swatches: [],
+    get artboard() { return this.artboards[Math.min(this.activeArtboard, this.artboards.length - 1)] || this.artboards[0]; }
   },
+  enteredGroup: null,
   settings: {
     fill: '#ffa72a',
     stroke: '#1f2236',
@@ -33,10 +37,14 @@ export const editor = {
     points: 5,
     innerRatio: 0.5,
     smoothing: 50,
-    fontFamily: 'Inter, system-ui, sans-serif',
+    eraserSize: 30,
+    fontFamily: 'Inter',
     fontSize: 48,
     fontWeight: '700',
     showGrid: false,
+    showGuides: true,
+    lockGuides: false,
+    moveArtworkWithArtboard: true,
     snapToGrid: false,
     smartGuides: true,
     gridSize: 20,
@@ -195,15 +203,37 @@ export const editor = {
     this.view.center = this.view.center.subtract(new paper.Point(dxView, dyView).divide(this.view.zoom));
     this.viewChanged();
   },
-  fitArtboard(padding = (window.innerWidth < 600 ? 20 : 64)) {
-    const { width, height } = this.doc.artboard;
+  artboardRect(ab = this.doc.artboard) {
+    return new paper.Rectangle(ab.x || 0, ab.y || 0, ab.width, ab.height);
+  },
+  artboardAt(point) {
+    for (let i = this.doc.artboards.length - 1; i >= 0; i--) {
+      if (this.artboardRect(this.doc.artboards[i]).contains(point)) return i;
+    }
+    return -1;
+  },
+  setActiveArtboard(i) {
+    if (i < 0 || i >= this.doc.artboards.length || i === this.doc.activeArtboard) return;
+    this.doc.activeArtboard = i;
+    this.emit('doc');
+    this.emit('artboards');
+  },
+  fitRect(rect, padding = (window.innerWidth < 600 ? 20 : 64)) {
     const vs = this.view.viewSize;
-    if (!vs.width || !vs.height) return;
-    this.viewTouched = false;
-    const z = Math.min((vs.width - padding * 2) / width, (vs.height - padding * 2) / height);
+    if (!vs.width || !vs.height || !rect) return;
+    const z = Math.min((vs.width - padding * 2) / (rect.width || 1), (vs.height - padding * 2) / (rect.height || 1));
     this.view.zoom = Math.max(0.02, Math.min(64, z));
-    this.view.center = new paper.Point(width / 2, height / 2);
+    this.view.center = rect.center;
     this.viewChanged();
+  },
+  fitArtboard(padding) {
+    if (!this.view.viewSize.width) return;
+    this.viewTouched = false;
+    this.fitRect(this.artboardRect(), padding);
+  },
+  fitAllArtboards() {
+    const r = this.doc.artboards.reduce((acc, ab) => (acc ? acc.unite(this.artboardRect(ab)) : this.artboardRect(ab)), null);
+    this.fitRect(r);
   },
   zoomToActual() { this.setZoom(1); },
   viewChanged() { this.emit('view'); },
@@ -230,14 +260,20 @@ export const editor = {
   }
 };
 
+export function gradientStops(g) {
+  const st = Array.isArray(g.stops) && g.stops.length >= 2 ? g.stops : [[g.from, 0], [g.to, 1]];
+  return [...st].sort((a, b) => a[1] - b[1]).map(([c, o]) => [c, Math.max(0, Math.min(1, o))]);
+}
+
 export function makeGradient(bounds, g, radial) {
   const c = bounds.center;
   const r = Math.max(bounds.width, bounds.height) / 2 || 1;
+  const stops = gradientStops(g);
   if (radial) {
-    return new paper.Color({ gradient: { stops: [g.from, g.to], radial: true }, origin: c, destination: c.add(new paper.Point(r, 0)) });
+    return new paper.Color({ gradient: { stops, radial: true }, origin: c, destination: c.add(new paper.Point(r, 0)) });
   }
   const dir = new paper.Point({ length: r, angle: g.angle || 0 });
-  return new paper.Color({ gradient: { stops: [g.from, g.to] }, origin: c.subtract(dir), destination: c.add(dir) });
+  return new paper.Color({ gradient: { stops }, origin: c.subtract(dir), destination: c.add(dir) });
 }
 
 export function colorToHex(color) {

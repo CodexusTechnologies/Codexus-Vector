@@ -31,7 +31,9 @@ const PICKER_TYPES = {
   'image/svg+xml': { description: 'SVG image', accept: { 'image/svg+xml': ['.svg'] } },
   'image/png': { description: 'PNG image', accept: { 'image/png': ['.png'] } },
   'image/jpeg': { description: 'JPEG image', accept: { 'image/jpeg': ['.jpg', '.jpeg'] } },
-  'application/pdf': { description: 'PDF document', accept: { 'application/pdf': ['.pdf'] } }
+  'application/pdf': { description: 'PDF document', accept: { 'application/pdf': ['.pdf'] } },
+  'image/webp': { description: 'WebP image', accept: { 'image/webp': ['.webp'] } },
+  'application/zip': { description: 'Zip archive', accept: { 'application/zip': ['.zip'] } }
 };
 
 // Returns a file handle (when the platform supports it) so later saves can overwrite.

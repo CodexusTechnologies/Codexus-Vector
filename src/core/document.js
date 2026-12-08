@@ -2,7 +2,7 @@
 import { editor, paper } from './editor.js';
 
 export const FILE_FORMAT = 'codexus-vector';
-export const FILE_VERSION = 1;
+export const FILE_VERSION = 2;
 const AUTOSAVE_KEY = 'codexus-vector:autosave';
 
 export function serialize() {
@@ -12,7 +12,9 @@ export function serialize() {
     format: FILE_FORMAT,
     version: FILE_VERSION,
     name: editor.doc.name,
-    artboard: { ...editor.doc.artboard },
+    artboards: editor.doc.artboards.map((a) => ({ ...a })),
+    activeArtboard: editor.doc.activeArtboard,
+    guides: editor.doc.guides.map((g) => ({ ...g })),
     swatches: [...editor.doc.swatches],
     activeLayer: active,
     layers
@@ -24,7 +26,14 @@ export function deserialize(data, { keepView = false } = {}) {
   editor.selection = [];
   editor.userLayers().forEach((l) => l.remove());
   editor.doc.name = data.name || editor.doc.name;
-  editor.doc.artboard = { ...editor.doc.artboard, ...(data.artboard || {}) };
+  editor.enteredGroup = null;
+  // Version 1 files had a single artboard at the origin.
+  const boards = Array.isArray(data.artboards) && data.artboards.length
+    ? data.artboards
+    : [{ name: 'Artboard 1', x: 0, y: 0, width: 1200, height: 800, background: '#ffffff', transparent: false, ...(data.artboard || {}) }];
+  editor.doc.artboards = boards.map((a, i) => ({ name: a.name || `Artboard ${i + 1}`, x: a.x || 0, y: a.y || 0, width: a.width || 800, height: a.height || 600, background: a.background || '#ffffff', transparent: !!a.transparent }));
+  editor.doc.activeArtboard = Math.min(Math.max(0, data.activeArtboard || 0), editor.doc.artboards.length - 1);
+  editor.doc.guides = Array.isArray(data.guides) ? data.guides.map((g) => ({ ...g })) : [];
   if (Array.isArray(data.swatches) && data.swatches.length) editor.doc.swatches = [...data.swatches];
   const created = [];
   (data.layers || []).forEach((json, i) => {
@@ -46,6 +55,8 @@ export function deserialize(data, { keepView = false } = {}) {
   editor.emit('selection');
   editor.emit('layers');
   editor.emit('doc');
+  editor.emit('artboards');
+  editor.emit('effects');
   if (!keepView) editor.fitArtboard();
   else editor.viewChanged();
 }
@@ -143,7 +154,9 @@ export function newDocument({ name = 'Untitled', width = 1200, height = 800, bac
     format: FILE_FORMAT,
     version: FILE_VERSION,
     name,
-    artboard: { width, height, background, transparent },
+    artboards: [{ name: 'Artboard 1', x: 0, y: 0, width, height, background, transparent }],
+    activeArtboard: 0,
+    guides: [],
     swatches: editor.doc.swatches.length ? editor.doc.swatches : DEFAULT_SWATCHES,
     layers: [],
     activeLayer: 0

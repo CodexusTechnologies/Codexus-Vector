@@ -1,6 +1,9 @@
 // Built in sample artwork so new users can explore every feature right away.
 import { editor, paper, makeGradient } from './editor.js';
 import { newDocument, history } from './document.js';
+import { textAlongPath } from './fonts.js';
+import { radialRepeat } from './geometry.js';
+import { setEffect } from './effects.js';
 
 function seeded(seed) {
   let s = seed;
@@ -93,7 +96,40 @@ export function loadSample() {
   const star = new Path.Star({ center: [1060, 140], points: 5, radius1: 34, radius2: 15, fillColor: '#ffa72a' });
   star.data.kind = 'Star';
 
+  setEffect(title, 'shadow', { enabled: true, color: '#0b0d1f', opacity: 0.55, x: 0, y: 8, blur: 18 });
+  setEffect(sun, 'glow', { enabled: true, color: '#ff9a3c', opacity: 0.7, x: 0, y: 0, blur: 60 });
+
+  // Second artboard: a round emblem built with repeat, text on path and effects.
+  editor.doc.artboards[0].name = 'Poster';
+  editor.doc.artboards.push({ name: 'Emblem', x: 1320, y: 0, width: 800, height: 800, background: '#14162a', transparent: false });
+  const emblem = editor.newLayer('Emblem');
+  const cx = 1720, cy = 400;
+  const disc = new Path.Circle({ center: [cx, cy], radius: 250 });
+  disc.fillColor = new Color({ gradient: { stops: [['#2b2f55', 0], ['#14162a', 1]], radial: true }, origin: [cx, cy - 60], destination: [cx, cy + 260] });
+  disc.strokeColor = '#ffa72a';
+  disc.strokeWidth = 6;
+  disc.data.kind = 'Emblem disc';
+  const petal = new Path.Ellipse({ center: [cx, cy - 120], size: [56, 150] });
+  petal.fillColor = new Color({ gradient: { stops: ['#ffc15e', '#ff7a1a'] }, origin: [cx, cy - 195], destination: [cx, cy - 45] });
+  petal.opacity = 0.9;
+  petal.data.kind = 'Petal';
+  const petals = new Group([petal, ...radialRepeat([petal], 12, 0).map((p) => { p.data.kind = 'Petal'; return p; })]);
+  petals.data.kind = 'Petal ring';
+  petals.position = new Point(cx, cy);
+  const core = new Path.Circle({ center: [cx, cy], radius: 58, fillColor: '#ffffff' });
+  core.data.kind = 'Core';
+  setEffect(core, 'glow', { enabled: true, color: '#ffa72a', opacity: 0.9, x: 0, y: 0, blur: 40 });
+  const ringPath = new Path.Circle({ center: [cx, cy], radius: 300, insert: false });
+  ringPath.rotate(-90, [cx, cy]);
+  const label = new PointText({ point: [0, 0], content: 'CODEXUS VECTOR  DESIGN WITHOUT LIMITS', fontFamily: 'Montserrat', fontWeight: '700', fontSize: 34, fillColor: '#ffd9a8', insert: false });
+  const ring = textAlongPath(label, ringPath, { align: 'center' });
+  emblem.addChild(ring);
+  const ang = ring.bounds.center.subtract(new Point(cx, cy)).angle;
+  ring.rotate(-90 - ang, new Point(cx, cy));
+  ring.data.kind = 'Text on path';
+
   brand.activate();
+  editor.doc.activeArtboard = 0;
   editor.doc.name = 'Sunset Poster';
   history.reset();
   editor.fitArtboard();

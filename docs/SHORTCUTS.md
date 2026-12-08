@@ -20,6 +20,14 @@ On macOS use Cmd in place of Ctrl and Option in place of Alt. Every command is a
   <tr><td>Eyedropper tool</td><td>I</td></tr>
   <tr><td>Hand tool</td><td>H</td></tr>
   <tr><td>Zoom tool</td><td>Z</td></tr>
+  <tr><td>Artboard tool</td><td>Shift+O</td></tr>
+  <tr><td>Scissors tool</td><td>C</td></tr>
+  <tr><td>Knife tool</td><td>K</td></tr>
+  <tr><td>Eraser tool</td><td>Shift+E</td></tr>
+  <tr><td>Shape Builder tool</td><td>Shift+M</td></tr>
+  <tr><td>Rotate tool</td><td>R</td></tr>
+  <tr><td>Reflect tool</td><td>O</td></tr>
+  <tr><td>Gradient tool</td><td>G</td></tr>
 </table>
 
 ## File
@@ -71,6 +79,12 @@ On macOS use Cmd in place of Ctrl and Option in place of Alt. Every command is a
   <tr><td>Flip vertical</td><td>Shift+V</td></tr>
   <tr><td>Rotate 90° clockwise</td><td>Ctrl+Shift+R</td></tr>
   <tr><td>Rotate 90° counterclockwise</td><td></td></tr>
+  <tr><td>Blend</td><td></td></tr>
+  <tr><td>Repeat radial</td><td></td></tr>
+  <tr><td>Repeat grid</td><td></td></tr>
+  <tr><td>Repeat mirror</td><td></td></tr>
+  <tr><td>Transform each</td><td>Ctrl+Alt+Shift+D</td></tr>
+  <tr><td>Image trace</td><td></td></tr>
 </table>
 
 ## Arrange
@@ -101,6 +115,31 @@ On macOS use Cmd in place of Ctrl and Option in place of Alt. Every command is a
   <tr><td>Close path</td><td></td></tr>
   <tr><td>Join paths</td><td>Ctrl+J</td></tr>
   <tr><td>Outline stroke</td><td></td></tr>
+  <tr><td>Offset path</td><td></td></tr>
+  <tr><td>Round corners</td><td></td></tr>
+  <tr><td>Add anchor points</td><td></td></tr>
+</table>
+
+## Type
+
+<table>
+  <tr><th width="60%">Command</th><th>Shortcut</th></tr>
+  <tr><td>Create outlines</td><td>Ctrl+Shift+O</td></tr>
+  <tr><td>Text on path</td><td></td></tr>
+</table>
+
+## Effect
+
+<table>
+  <tr><th width="60%">Command</th><th>Shortcut</th></tr>
+  <tr><td>Drop shadow</td><td></td></tr>
+  <tr><td>Outer glow</td><td></td></tr>
+  <tr><td>Remove effects</td><td></td></tr>
+  <tr><td>Pucker and bloat</td><td></td></tr>
+  <tr><td>Roughen</td><td></td></tr>
+  <tr><td>Zig zag</td><td></td></tr>
+  <tr><td>Twist</td><td></td></tr>
+  <tr><td>Warp</td><td></td></tr>
 </table>
 
 ## Align
@@ -117,6 +156,20 @@ On macOS use Cmd in place of Ctrl and Option in place of Alt. Every command is a
   <tr><td>Distribute vertical centers</td><td></td></tr>
   <tr><td>Distribute horizontal spacing</td><td></td></tr>
   <tr><td>Distribute vertical spacing</td><td></td></tr>
+</table>
+
+## Artboards
+
+<table>
+  <tr><th width="60%">Command</th><th>Shortcut</th></tr>
+  <tr><td>New artboard</td><td></td></tr>
+  <tr><td>Duplicate artboard</td><td></td></tr>
+  <tr><td>Delete artboard</td><td></td></tr>
+  <tr><td>Artboard options</td><td></td></tr>
+  <tr><td>Fit all artboards</td><td>Ctrl+Alt+9</td></tr>
+  <tr><td>Next artboard</td><td>Alt+]</td></tr>
+  <tr><td>Previous artboard</td><td>Alt+[</td></tr>
+  <tr><td>Fit artboard to artwork</td><td></td></tr>
 </table>
 
 ## Layers
@@ -144,6 +197,10 @@ On macOS use Cmd in place of Ctrl and Option in place of Alt. Every command is a
   <tr><td>Toggle light and dark theme</td><td></td></tr>
   <tr><td>Show or hide panels</td><td>Tab</td></tr>
   <tr><td>Command palette</td><td>Ctrl+K</td></tr>
+  <tr><td>Show guides</td><td>Ctrl+;</td></tr>
+  <tr><td>Lock guides</td><td>Ctrl+Alt+;</td></tr>
+  <tr><td>Clear guides</td><td></td></tr>
+  <tr><td>Add guides at artboard center</td><td></td></tr>
 </table>
 
 ## Help
@@ -165,7 +222,11 @@ On macOS use Cmd in place of Ctrl and Option in place of Alt. Every command is a
   <tr><td>Duplicate while moving</td><td>Hold Alt while dragging</td></tr>
   <tr><td>Constrain proportions and angles</td><td>Hold Shift</td></tr>
   <tr><td>Draw or scale from the center</td><td>Hold Alt</td></tr>
-  <tr><td>Enter a group</td><td>Double click it with the Selection tool</td></tr>
+  <tr><td>Enter a group</td><td>Double click it with the Selection tool, Escape to leave</td></tr>
   <tr><td>Edit text</td><td>Double click it with the Selection tool, Ctrl+Enter to finish</td></tr>
   <tr><td>Finish a pen path</td><td>Enter or Escape, or click the first point to close it</td></tr>
+  <tr><td>Create a guide</td><td>Drag from the top or left ruler; drag it back onto a ruler to delete it</td></tr>
+  <tr><td>Shape Builder erase</td><td>Hold Alt while clicking or dragging over regions</td></tr>
+  <tr><td>Rotate or Reflect a copy</td><td>Hold Alt while dragging with the Rotate or Reflect tool</td></tr>
+  <tr><td>Radial gradient</td><td>Hold Alt while dragging with the Gradient tool</td></tr>
 </table>

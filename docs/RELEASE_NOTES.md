@@ -1,6 +1,6 @@
-## Codexus Vector 1.0
+## Codexus Vector 1.1
 
-The first release of Codexus Vector, the professional vector design studio by Codexus Technologies.
+A major update that adds multiple artboards, eight new tools, live effects, distortions, image tracing and professional typography, together with a full automated test suite.
 
 ### Downloads
 
@@ -15,16 +15,31 @@ The first release of Codexus Vector, the professional vector design studio by Co
   <tr><td>Web</td><td>CodexusVector_Web.zip, or open the web app from the README</td></tr>
 </table>
 
-### Highlights
+### New
 
-* Fourteen tools: Selection, Direct Selection, Pen, Pencil, pressure sensitive Brush, Rectangle, Ellipse, Polygon, Star, Line, Text, Eyedropper, Hand and Zoom
-* Bezier point and handle editing
-* Unite, Subtract, Intersect, Exclude and Divide shape building
-* Solid, linear and radial gradient fills, dashed strokes, opacity and blend modes
-* Layers, groups, clipping masks and compound paths
-* Smart guides, grid, rulers and alignment tools
-* Export to PNG, JPG, SVG and vector PDF
-* Command palette and a complete keyboard shortcut set
-* Light and dark themes, touch and stylus support, automatic session recovery
+* Multiple artboards with the Artboard tool, an Artboards panel, multi page PDF and zip export
+* New tools: Shape Builder, Knife, Scissors, Eraser, Rotate, Reflect, Gradient and Artboard
+* Live Drop Shadow and Outer Glow effects
+* Warp, Pucker and Bloat, Twist, Roughen and Zig Zag with live preview
+* Offset Path, Round Corners and Add Anchor Points
+* Radial, grid and mirror Repeat, Blend and Transform Each
+* Image Trace
+* Seven built in typefaces, Create Outlines and Text on Path
+* Gradients with unlimited color stops
+* Ruler guides with snapping
+* WebP export
 
-Installation help for every device is in the README.
+### Fixed
+
+* Text in PDF exports now keeps its exact font and weight
+* PNG, JPG and SVG exports show the correct fonts on computers without those fonts installed
+* Renaming layers by double click works reliably
+* Double clicking a group always enters it, and Escape leaves it
+* Circles and ellipses in imported SVG files are fully editable paths
+* Divide now splits three or more overlapping shapes correctly
+* Placed images no longer reappear after an undo or an effect preview
+* Outline Stroke produces exact outlines for curves, corners and caps
+
+### Quality
+
+* 46 automated end to end tests cover every tool, command, panel and export format and run on every change.

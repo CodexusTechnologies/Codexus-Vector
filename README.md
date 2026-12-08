@@ -126,6 +126,36 @@ While you move objects, Codexus Vector snaps them to the artboard center and edg
 
 <img src="docs/screenshots/04-smart-guides.png" alt="Smart guides while moving an object" width="100%">
 
+### Multiple artboards
+
+Design a whole campaign in one document: a poster, a square social post, a story and an app icon side by side. The Artboard tool (Shift+O) draws, moves and resizes artboards, and the artwork travels with its artboard. Export every artboard at once as a multi page PDF or a zip of images.
+
+<img src="docs/screenshots/01-workspace.png" alt="Two artboards in one document" width="100%">
+
+### Shape Builder, Knife, Scissors and Eraser
+
+Select overlapping shapes, pick the Shape Builder (Shift+M) and drag across the regions you want to merge. Alt drag removes regions. The Knife (K) slices shapes along any line you draw, the Scissors (C) cut a path at a point, and the Eraser (Shift+E) carves away parts of filled shapes.
+
+<img src="docs/screenshots/14-shape-builder.png" alt="Shape Builder merging regions of overlapping circles" width="100%">
+
+### Effects, distortions and warps
+
+Add drop shadows and outer glows that stay editable, survive saving and export perfectly to SVG, PNG, JPG and WebP. Bend artwork with Warp (Arc, Arch, Bulge, Wave, Flag, Rise and Squeeze), or reshape it with Pucker and Bloat, Twist, Roughen and Zig Zag, all with a live preview.
+
+<img src="docs/screenshots/13-effects-menu.png" alt="Effect menu with shadows, glows, warps and distortions" width="100%">
+
+### Typography that travels
+
+Seven professional typefaces are built in (Inter, Montserrat, Playfair Display, Roboto Slab, JetBrains Mono, Bebas Neue and Pacifico), so text looks identical on every device and in every export. Turn text into editable outlines with Create Outlines (Ctrl+Shift+O), or set text along any path with Text on Path.
+
+### Repeat, blend and transform
+
+Build radial patterns, grids and mirrored designs with Repeat. Blend morphs one shape into another in as many steps as you like. Transform Each scales, moves, rotates and reflects every object around its own center and can create a series of copies in one go. The Rotate (R) and Reflect (O) tools work around any origin you click.
+
+### Image Trace
+
+Turn photos, sketches and scanned logos into clean vector shapes. Choose black and white, 3, 6 or 16 colors, high fidelity or smooth shapes, then fine tune the number of colors and noise with a live preview.
+
 ### Start in seconds
 
 The welcome screen offers twelve ready made canvas sizes for social posts, stories, presentations, A4 and US Letter print, business cards, posters, app icons and mobile screens. You can also open a file or explore the built in sample poster.
@@ -180,20 +210,24 @@ On phones the tools move to a thumb friendly bar at the bottom and the panels sl
 
 <table>
   <tr><th width="24%">Area</th><th>What you get</th></tr>
-  <tr><td><b>Drawing tools</b></td><td>Selection, Direct Selection, Pen, Pencil with adjustable smoothing, pressure sensitive Brush, Rectangle with corner radius, Ellipse, Polygon with 3 to 64 sides, Star with adjustable points and inner ratio, Line, Text, Eyedropper, Hand and Zoom.</td></tr>
+  <tr><td><b>Drawing tools</b></td><td>Pen, Pencil with adjustable smoothing, pressure sensitive Brush, Rectangle with corner radius, Ellipse, Polygon with 3 to 64 sides, Star with adjustable points and inner ratio, Line and Text.</td></tr>
+  <tr><td><b>Editing tools</b></td><td>Selection, Direct Selection, Shape Builder, Scissors, Knife, Eraser, Rotate, Reflect, Gradient, Eyedropper, Artboard, Hand and Zoom. Twenty two tools in total.</td></tr>
   <tr><td><b>Precise creation</b></td><td>Shift constrains to squares, circles and 45 degree angles. Alt draws from the center. A single click with a shape tool opens a dialog for exact width and height.</td></tr>
-  <tr><td><b>Transform</b></td><td>Move, scale from any of eight handles, rotate with a dedicated handle (Shift snaps to 15 degrees), flip horizontal and vertical, rotate 90 degrees, numeric X, Y, W, H and rotation fields, Alt drag to duplicate, arrow key nudging.</td></tr>
-  <tr><td><b>Point editing</b></td><td>Move anchors and handles, marquee select points across several paths, add points with a double click, delete points, convert between smooth and corner points, continue an open path from either end with the Pen.</td></tr>
-  <tr><td><b>Path operations</b></td><td>Unite, Subtract, Intersect, Exclude, Divide, Make and Release Compound Path, Join, Close, Outline Stroke, Simplify, Smooth, Flatten, Reverse direction.</td></tr>
-  <tr><td><b>Color and appearance</b></td><td>Solid, linear gradient and radial gradient fills, stroke color, width, cap, join and dash styles, opacity, sixteen blend modes, document swatches you can add to and remove from, eyedropper to copy styles.</td></tr>
-  <tr><td><b>Organization</b></td><td>Unlimited layers with color tags, visibility and lock toggles, rename by double click, reorder, move objects between layers. Group and ungroup, clipping masks, lock and hide objects, arrange front and back.</td></tr>
-  <tr><td><b>Alignment</b></td><td>Align left, center, right, top, middle and bottom, to each other or to the artboard. Distribute by centers or by equal spacing. Smart guides, grid display and snap to grid.</td></tr>
-  <tr><td><b>Typography</b></td><td>Point text with on canvas editing, multi line text, font family, weight, size, leading and alignment.</td></tr>
-  <tr><td><b>Navigation</b></td><td>Rulers with live cursor markers, zoom from 2% to 6400%, fit artboard, actual size, zoom to selection, Space to pan, mouse wheel and trackpad pinch zoom, two finger pinch and pan on touch screens.</td></tr>
-  <tr><td><b>Productivity</b></td><td>Command palette, full keyboard shortcut set, 150 step undo and redo, copy and paste between documents, paste SVG code or images straight from the clipboard, drag and drop files onto the canvas.</td></tr>
-  <tr><td><b>Documents</b></td><td>Artboard presets, custom sizes up to 20000 pixels, solid or transparent background, document setup at any time, automatic session recovery, native .cxv file format.</td></tr>
-  <tr><td><b>Export</b></td><td>PNG with transparency at 0.5x to 4x, JPG, clean SVG, vector PDF, selection only SVG.</td></tr>
-  <tr><td><b>Desktop extras</b></td><td>Native application menus, file associations for .cxv and .svg, open files by double clicking them, single window that receives files from the operating system.</td></tr>
+  <tr><td><b>Transform</b></td><td>Move, scale from eight handles, rotate (Shift snaps to 15 degrees), flip, rotate 90 degrees, numeric X, Y, W, H and rotation, Alt drag to duplicate, arrow key nudging, Rotate and Reflect around any origin, Transform Each with copies and random variation.</td></tr>
+  <tr><td><b>Point editing</b></td><td>Move anchors and handles, marquee select points across paths, add points with a double click, add anchor points evenly, delete points, convert smooth and corner points, continue open paths, cut paths with Scissors.</td></tr>
+  <tr><td><b>Shape building</b></td><td>Unite, Subtract, Intersect, Exclude, Divide, Shape Builder merge and erase, Knife, Eraser, Compound Paths, Join, Close, Offset Path, Outline Stroke, Round Corners, Simplify, Smooth, Flatten, Reverse.</td></tr>
+  <tr><td><b>Color</b></td><td>Solid fills, linear and radial gradients with unlimited color stops, the Gradient tool to drag direction on canvas, stroke color, width, caps, joins and dash styles, opacity, sixteen blend modes, document swatches, eyedropper.</td></tr>
+  <tr><td><b>Effects</b></td><td>Editable Drop Shadow and Outer Glow, Warp (Arc, Arch, Bulge, Wave, Flag, Rise, Squeeze), Pucker and Bloat, Twist, Roughen, Zig Zag, all with live preview.</td></tr>
+  <tr><td><b>Patterns and series</b></td><td>Radial, grid and mirror Repeat, Blend between shapes, Transform Each with copies.</td></tr>
+  <tr><td><b>Typography</b></td><td>Seven built in typefaces plus system fonts, on canvas editing, multi line text, weight, size, leading and alignment, Create Outlines, Text on Path.</td></tr>
+  <tr><td><b>Images</b></td><td>Place PNG, JPG, WebP and GIF images, paste from the clipboard, clip them with masks, Image Trace to convert them into vectors.</td></tr>
+  <tr><td><b>Organization</b></td><td>Unlimited layers with color tags, visibility and lock, rename, reorder, groups you can enter with a double click, clipping masks, lock and hide objects, arrange front and back.</td></tr>
+  <tr><td><b>Artboards</b></td><td>Unlimited artboards per document, Artboard tool, Artboards panel, duplicate an artboard with its artwork, fit artboard to artwork, artboard options, next and previous artboard.</td></tr>
+  <tr><td><b>Precision aids</b></td><td>Rulers, ruler guides you drag out and snap to, smart guides, grid with snapping, align and distribute to objects or the artboard.</td></tr>
+  <tr><td><b>Navigation</b></td><td>Zoom from 2% to 6400%, fit artboard, fit all artboards, zoom to selection, Space to pan, mouse wheel, trackpad pinch, two finger pinch and pan on touch screens.</td></tr>
+  <tr><td><b>Productivity</b></td><td>Command palette, full keyboard shortcut set, 150 step undo and redo, copy and paste, paste SVG code or images from the clipboard, drag and drop files onto the canvas, automatic session recovery.</td></tr>
+  <tr><td><b>Export</b></td><td>PNG with transparency, JPG and WebP at 0.5x to 4x, SVG with embedded fonts or outlined text, vector PDF with one page per artboard, selection only export, all artboards at once.</td></tr>
+  <tr><td><b>Desktop extras</b></td><td>Native application menus, file associations for .cxv and .svg, open files by double clicking them.</td></tr>
   <tr><td><b>Mobile extras</b></td><td>Touch optimized layout, bottom tool bar, slide up panel sheet, share sheet export, stylus pressure, safe area support for notched screens.</td></tr>
 </table>
 
@@ -206,7 +240,9 @@ On phones the tools move to a thumb friendly bar at the bottom and the panels sl
   <tr><td>PDF (.pdf)</td><td></td><td>Yes, vector</td><td>Printing and sharing with clients</td></tr>
   <tr><td>PNG (.png)</td><td>Yes, placed as image</td><td>Yes, up to 4x</td><td>Screens, social media, transparent graphics</td></tr>
   <tr><td>JPG (.jpg)</td><td>Yes, placed as image</td><td>Yes</td><td>Photos and small file sizes</td></tr>
-  <tr><td>WebP and GIF</td><td>Yes, placed as image</td><td></td><td>Reference images and tracing</td></tr>
+  <tr><td>WebP (.webp)</td><td>Yes, placed as image</td><td>Yes, up to 4x</td><td>Fast loading web graphics</td></tr>
+  <tr><td>GIF (.gif)</td><td>Yes, placed as image</td><td></td><td>Reference images and tracing</td></tr>
+  <tr><td>Zip (.zip)</td><td></td><td>Yes, all artboards</td><td>Delivering a full set of images in one file</td></tr>
 </table>
 
 The .cxv format is plain JSON, so your documents stay readable and future proof.
@@ -274,18 +310,26 @@ On macOS use Cmd in place of Ctrl and Option in place of Alt.
   <tr><th>Tools</th><th>Key</th><th>Commands</th><th>Shortcut</th></tr>
   <tr><td>Selection</td><td>V</td><td>New document</td><td>Ctrl+N</td></tr>
   <tr><td>Direct Selection</td><td>A</td><td>Open</td><td>Ctrl+O</td></tr>
-  <tr><td>Pen</td><td>P</td><td>Save</td><td>Ctrl+S</td></tr>
-  <tr><td>Pencil</td><td>N</td><td>Export</td><td>Ctrl+E</td></tr>
-  <tr><td>Brush</td><td>B</td><td>Undo and Redo</td><td>Ctrl+Z and Ctrl+Shift+Z</td></tr>
-  <tr><td>Rectangle</td><td>M</td><td>Duplicate</td><td>Ctrl+D</td></tr>
-  <tr><td>Ellipse</td><td>L</td><td>Group and Ungroup</td><td>Ctrl+G and Ctrl+Shift+G</td></tr>
-  <tr><td>Polygon</td><td>Y</td><td>Bring forward and Send backward</td><td>Ctrl+] and Ctrl+[</td></tr>
-  <tr><td>Star</td><td>S</td><td>Clipping mask</td><td>Ctrl+7</td></tr>
-  <tr><td>Line</td><td>\</td><td>Unite shapes</td><td>Ctrl+Alt+U</td></tr>
-  <tr><td>Text</td><td>T</td><td>Fit artboard and Actual size</td><td>Ctrl+0 and Ctrl+1</td></tr>
-  <tr><td>Eyedropper</td><td>I</td><td>Show grid</td><td>Ctrl+'</td></tr>
-  <tr><td>Hand</td><td>H or hold Space</td><td>Command palette</td><td>Ctrl+K</td></tr>
-  <tr><td>Zoom</td><td>Z</td><td>Hide panels</td><td>Tab</td></tr>
+  <tr><td>Artboard</td><td>Shift+O</td><td>Save</td><td>Ctrl+S</td></tr>
+  <tr><td>Pen</td><td>P</td><td>Export</td><td>Ctrl+E</td></tr>
+  <tr><td>Pencil</td><td>N</td><td>Undo and Redo</td><td>Ctrl+Z and Ctrl+Shift+Z</td></tr>
+  <tr><td>Brush</td><td>B</td><td>Duplicate</td><td>Ctrl+D</td></tr>
+  <tr><td>Rectangle</td><td>M</td><td>Group and Ungroup</td><td>Ctrl+G and Ctrl+Shift+G</td></tr>
+  <tr><td>Ellipse</td><td>L</td><td>Bring forward and Send backward</td><td>Ctrl+] and Ctrl+[</td></tr>
+  <tr><td>Polygon</td><td>Y</td><td>Clipping mask</td><td>Ctrl+7</td></tr>
+  <tr><td>Star</td><td>S</td><td>Unite shapes</td><td>Ctrl+Alt+U</td></tr>
+  <tr><td>Line</td><td>\</td><td>Create outlines</td><td>Ctrl+Shift+O</td></tr>
+  <tr><td>Text</td><td>T</td><td>Transform each</td><td>Ctrl+Alt+Shift+D</td></tr>
+  <tr><td>Shape Builder</td><td>Shift+M</td><td>Fit artboard and Fit all artboards</td><td>Ctrl+0 and Ctrl+Alt+9</td></tr>
+  <tr><td>Scissors</td><td>C</td><td>Next and previous artboard</td><td>Alt+] and Alt+[</td></tr>
+  <tr><td>Knife</td><td>K</td><td>Show guides and Lock guides</td><td>Ctrl+; and Ctrl+Alt+;</td></tr>
+  <tr><td>Eraser</td><td>Shift+E</td><td>Show grid</td><td>Ctrl+'</td></tr>
+  <tr><td>Rotate</td><td>R</td><td>Show rulers</td><td>Ctrl+R</td></tr>
+  <tr><td>Reflect</td><td>O</td><td>Smart guides</td><td>Ctrl+U</td></tr>
+  <tr><td>Gradient</td><td>G</td><td>Command palette</td><td>Ctrl+K</td></tr>
+  <tr><td>Eyedropper</td><td>I</td><td>Actual size</td><td>Ctrl+1</td></tr>
+  <tr><td>Hand</td><td>H or hold Space</td><td>Hide panels</td><td>Tab</td></tr>
+  <tr><td>Zoom</td><td>Z</td><td>Keyboard shortcuts</td><td>Ctrl+/</td></tr>
 </table>
 
 The complete list lives in [docs/SHORTCUTS.md](docs/SHORTCUTS.md) and inside the app under **Help** and then **Keyboard shortcuts**.
@@ -320,6 +364,7 @@ repository root
   build/               Desktop installer icons
   assets/              Brand assets and mobile icon and splash sources
   docs/                Guides, screenshots and release notes
+  tests/               End to end test suite
   scripts/             Icon, screenshot and HarmonyOS helper scripts
   .github/workflows/   Automated builds and releases
 ```
@@ -337,20 +382,24 @@ npm run dist:win     # Windows installer (run on Windows)
 npm run dist:mac     # macOS disk image (run on a Mac)
 npm run mobile:sync  # copy the build into the Android and iOS projects
 npm run harmony:prepare
+npm test             # end to end tests (needs npm run preview running)
 ```
 
 Releases are fully automated. Raise the version in `package.json` and push to `main`: GitHub Actions builds the Windows, macOS, Linux, Android and iOS packages plus the web and HarmonyOS bundles, creates the version tag and publishes everything together on the Releases page.
 
 The internal design of the editor is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and every user facing feature is documented in the [user guide](docs/USER_GUIDE.md).
 
+## Quality you can rely on
+
+Every feature is covered by an automated end to end test suite (46 scenarios in `tests/e2e.py`) that drives the real app in a browser the way a designer would: drawing with every tool, editing points, building shapes, applying effects, managing layers and artboards, saving and reopening files, and checking every export format byte by byte. The suite runs automatically on every change, and each release is built only from a passing version.
+
 ## Roadmap
 
-* Multiple artboards per document
-* Live corners and editable shape parameters after creation
-* Pattern and mesh fills, drop shadows and blur effects
-* Text on a path and text converted to outlines
-* Image tracing to turn photos and sketches into vectors
 * Symbols and reusable components
+* Pattern swatches and mesh gradients
+* Variable width strokes and art brushes
+* Live corner widgets directly on canvas
+* Area text and advanced character controls
 * Cloud sync and real time collaboration for teams
 * Plugin system for custom tools
 

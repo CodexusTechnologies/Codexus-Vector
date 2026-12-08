@@ -53,7 +53,8 @@ async def main():
         # 1. Hero
         pg = await page_for(b, 1600, 1000)
         await open_sample(pg)
-        await pg.evaluate(f"() => codexus.editor.select({item_js('Sky', 'Sun')})")
+        await pg.evaluate("() => codexus.run('artboard.fitAll')")
+        await pg.evaluate(f"() => codexus.editor.select({item_js('Brand', 'Title')})")
         await shot(pg, "01-workspace.png")
 
         # 2. Pen and anchor editing
@@ -67,6 +68,7 @@ async def main():
 
         # 3. Gradients and layers
         await pg.evaluate("() => { codexus.run('tool.select'); codexus.run('view.fit'); }")
+        await pg.wait_for_timeout(200)
         await pg.evaluate("""() => { document.querySelectorAll('.panel').forEach(p => { const t = p.querySelector('.panel-head').textContent; if (t.includes('Align') || t.includes('Swatches')) p.classList.add('collapsed'); }); }""")
         await pg.evaluate(f"() => codexus.editor.select({item_js('Brand', 'Badge')})")
         await pg.click(".layer-row:has-text('Brand') .caret")
@@ -110,7 +112,26 @@ async def main():
         await pg.keyboard.press("Escape")
         await pg.mouse.click(5, 990)
 
+        # 8b. Effect menu and shape builder
+        await pg.evaluate(f"() => codexus.editor.select({item_js('Brand', 'Title')})")
+        await pg.click(".menu-title:has-text('Effect')")
+        await shot(pg, "13-effects-menu.png")
+        await pg.mouse.click(5, 990)
+        await pg.goto(URL + "?fresh&nowelcome")
+        await pg.wait_for_timeout(800)
+        await pg.evaluate("""() => { const e = codexus.editor, P = e.paper; const cols = ['#ffa72a', '#3d8bff', '#ec4899'];
+            [[440, 440], [640, 440], [540, 610]].forEach(([x, y], i) => { const c = new P.Path.Circle({ center: [x, y], radius: 160, fillColor: cols[i], strokeColor: '#1f2236', strokeWidth: 3 }); c.opacity = 0.9; e.activeLayer.addChild(c); });
+            e.select(e.activeLayer.children); codexus.run('tool.shapebuilder'); }""")
+        await pg.wait_for_timeout(300)
+        a = await pg.evaluate("() => { const e = codexus.editor; const r = e.canvas.getBoundingClientRect(); return [[440,540],[540,470],[640,540]].map(([x,y]) => { const v = e.view.projectToView(new e.paper.Point(x, y)); return [r.left + v.x, r.top + v.y]; }) }")
+        await pg.mouse.move(*a[0]); await pg.mouse.down()
+        for pt in a[1:]:
+            await pg.mouse.move(pt[0], pt[1], steps=6)
+        await shot(pg, "14-shape-builder.png")
+        await pg.mouse.up()
+
         # 9. Light theme
+        await open_sample(pg)
         await pg.evaluate("() => codexus.run('view.theme')")
         await pg.evaluate(f"() => codexus.editor.select({item_js('Brand', 'Title')})")
         await shot(pg, "09-light-theme.png")

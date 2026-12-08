@@ -1,51 +1,72 @@
 // Import and export: native .cxv documents, SVG, PNG, JPG, PDF and images.
-import { editor, paper } from './editor.js';
+import { editor, paper, sortByZ } from './editor.js';
+import { outlineAllText, isBundled, primaryFamily, fontFaceCSS } from './fonts.js';
+import { svgEffects } from './effects.js';
+import { zipSync, strToU8 } from 'fflate';
 import { serialize, deserialize, history, scheduleAutosave } from './document.js';
 import { saveFile, pickFile } from './platform.js';
-import { drawOverlay } from './render.js';
 import { jsPDF } from 'jspdf';
 import 'svg2pdf.js';
 
 const safeName = (n) => (n || 'Untitled').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Untitled';
 
-// SVG ---------------------------------------------------------------------------
-export function exportSVGElement({ background = true, selectionOnly = false } = {}) {
-  const { width, height, background: bg, transparent } = editor.doc.artboard;
-  editor.overlay.removeChildren();
-  const hiddenSel = editor.project.selectedItems;
-  editor.project.deselectAll();
-  let svg;
+// Export pipeline -------------------------------------------------------------------
+// Artwork is cloned into a detached group, text is converted to outlines (or bundled
+// fonts are embedded), effects become SVG filters, and the result is framed by the
+// chosen artboard. Every format (SVG, PNG, JPG, WebP, PDF) is produced from this SVG.
+
+function exportGroup({ selectionOnly = false, outlineText = false } = {}) {
+  const g = new paper.Group({ insert: false });
   if (selectionOnly && editor.selection.length) {
-    const b = editor.selectionBounds();
-    const g = new paper.Group({ insert: false });
-    editor.selection.forEach((it) => g.addChild(it.clone({ insert: false })));
-    const node = g.exportSVG({ asString: false, matchShapes: true });
-    svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', `${b.x} ${b.y} ${b.width} ${b.height}`);
-    svg.setAttribute('width', b.width); svg.setAttribute('height', b.height);
-    if (node.nodeName.toLowerCase() === 'svg') [...node.childNodes].forEach((c) => svg.appendChild(c)); else svg.appendChild(node);
+    sortByZ(editor.selection).forEach((it) => g.addChild(it.clone({ insert: false })));
   } else {
-    svg = editor.project.exportSVG({ asString: false, matchShapes: true, bounds: new paper.Rectangle(0, 0, width, height) });
-    const ovl = svg.querySelector('[id="__overlay"]');
-    if (ovl) ovl.remove();
     editor.userLayers().forEach((l) => {
-      if (!l.visible) svg.querySelectorAll(`[id="${CSS.escape(l.name)}"]`).forEach((n) => n.remove());
+      if (!l.visible) return;
+      const lg = new paper.Group({ insert: false });
+      lg.name = l.name;
+      lg.opacity = l.opacity;
+      lg.blendMode = l.blendMode;
+      l.children.forEach((c) => { if (c.visible) lg.addChild(c.clone({ insert: false })); });
+      g.addChild(lg);
     });
-    if (background && !transparent) {
-      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      rect.setAttribute('x', 0); rect.setAttribute('y', 0);
-      rect.setAttribute('width', width); rect.setAttribute('height', height);
-      rect.setAttribute('fill', bg || '#ffffff');
-      const defs = svg.querySelector('defs');
-      svg.insertBefore(rect, defs ? defs.nextSibling : svg.firstChild);
-    }
+  }
+  g.getItems({ match: (i) => !i.visible }).forEach((i) => i.remove());
+  if (outlineText) outlineAllText(g);
+  return g;
+}
+
+export function exportSVGElement({ background = true, selectionOnly = false, outlineText = false, artboard = null } = {}) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const ab = artboard || editor.doc.artboard;
+  const g = exportGroup({ selectionOnly, outlineText });
+  const families = new Set();
+  g.getItems({ class: paper.PointText }).forEach((t) => { if (isBundled(t.fontFamily)) families.add(primaryFamily(t.fontFamily)); });
+  const node = g.exportSVG({ asString: false, matchShapes: true });
+  const rect = selectionOnly && editor.selection.length ? editor.selectionBounds() : editor.artboardRect(ab);
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `${rect.x} ${rect.y} ${rect.width} ${rect.height}`);
+  svg.setAttribute('width', rect.width);
+  svg.setAttribute('height', rect.height);
+  if (node.nodeName.toLowerCase() === 'svg') [...node.childNodes].forEach((c) => svg.appendChild(c)); else svg.appendChild(node);
+  if (families.size) {
+    const style = document.createElementNS(NS, 'style');
+    style.textContent = fontFaceCSS(families);
+    svg.insertBefore(style, svg.firstChild);
+  }
+  svgEffects(svg);
+  if (background && !ab.transparent && !selectionOnly) {
+    const bg = document.createElementNS(NS, 'rect');
+    bg.setAttribute('x', rect.x); bg.setAttribute('y', rect.y);
+    bg.setAttribute('width', rect.width); bg.setAttribute('height', rect.height);
+    bg.setAttribute('fill', ab.background || '#ffffff');
+    const defs = svg.querySelector('defs');
+    const firstArt = [...svg.childNodes].find((c) => c.nodeName !== 'defs' && c.nodeName !== 'style');
+    svg.insertBefore(bg, firstArt || null);
+    if (defs && defs.nextSibling === bg) { /* already ordered */ }
   }
   svg.querySelectorAll('[data-paper-data],[data-paper-layer]').forEach((n) => { n.removeAttribute('data-paper-data'); n.removeAttribute('data-paper-layer'); });
-  svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  svg.setAttribute('xmlns', NS);
   svg.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
-  hiddenSel.forEach((i) => { i.selected = true; });
-  editor.syncPaperSelection();
-  drawOverlay();
   return svg;
 }
 
@@ -55,9 +76,11 @@ export function exportSVGString(opts) {
   return '<?xml version="1.0" encoding="UTF-8"?>\n' + comment + new XMLSerializer().serializeToString(svg);
 }
 
-export async function renderRaster({ scale = 2, type = 'image/png', background = true, quality = 0.92 } = {}) {
-  const { width, height } = editor.doc.artboard;
-  const svgString = exportSVGString({ background: background || type === 'image/jpeg' });
+export async function renderRaster({ scale = 2, type = 'image/png', background = true, quality = 0.92, artboard = null, selectionOnly = false } = {}) {
+  const solid = type === 'image/jpeg';
+  const svgString = exportSVGString({ background: background || solid, outlineText: true, artboard, selectionOnly });
+  const ab = artboard || editor.doc.artboard;
+  const rect = selectionOnly && editor.selection.length ? editor.selectionBounds() : editor.artboardRect(ab);
   const url = URL.createObjectURL(new Blob([svgString], { type: 'image/svg+xml' }));
   try {
     const img = await new Promise((resolve, reject) => {
@@ -67,10 +90,10 @@ export async function renderRaster({ scale = 2, type = 'image/png', background =
       i.src = url;
     });
     const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(width * scale));
-    c.height = Math.max(1, Math.round(height * scale));
+    c.width = Math.max(1, Math.round(rect.width * scale));
+    c.height = Math.max(1, Math.round(rect.height * scale));
     const ctx = c.getContext('2d');
-    if (type === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
+    if (solid) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
     ctx.drawImage(img, 0, 0, c.width, c.height);
     return await new Promise((resolve) => c.toBlob(resolve, type, quality));
   } finally {
@@ -78,41 +101,72 @@ export async function renderRaster({ scale = 2, type = 'image/png', background =
   }
 }
 
-export async function renderPDF() {
-  const { width, height } = editor.doc.artboard;
-  const doc = new jsPDF({ orientation: width > height ? 'landscape' : 'portrait', unit: 'pt', format: [width * 0.75, height * 0.75], compress: true });
-  doc.setProperties({ title: editor.doc.name, creator: 'Codexus Vector', author: 'Codexus Vector' });
-  const svg = exportSVGElement({ background: true });
-  const holder = document.createElement('div');
-  holder.style.cssText = 'position:fixed;left:-99999px;top:0;';
-  holder.appendChild(svg);
-  document.body.appendChild(holder);
-  try {
-    await doc.svg(svg, { x: 0, y: 0, width: width * 0.75, height: height * 0.75 });
-  } catch (err) {
-    console.warn('Vector PDF failed, embedding a high resolution image instead.', err);
-    const blob = await renderRaster({ scale: 3 });
-    const dataUrl = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
-    doc.addImage(dataUrl, 'PNG', 0, 0, width * 0.75, height * 0.75);
-  } finally {
-    holder.remove();
+async function blobToDataURL(blob) {
+  return new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+}
+
+export async function renderPDF(boards = [editor.doc.artboard]) {
+  let doc = null;
+  for (const ab of boards) {
+    const w = ab.width * 0.75, h = ab.height * 0.75;
+    const orientation = w > h ? 'landscape' : 'portrait';
+    if (!doc) {
+      doc = new jsPDF({ orientation, unit: 'pt', format: [w, h], compress: true });
+      doc.setProperties({ title: editor.doc.name, creator: 'Codexus Vector', author: 'Codexus Vector' });
+    } else {
+      doc.addPage([w, h], orientation);
+    }
+    const svg = exportSVGElement({ background: true, outlineText: true, artboard: ab });
+    const hasFx = !!svg.querySelector('filter');
+    const holder = document.createElement('div');
+    holder.style.cssText = 'position:fixed;left:-99999px;top:0;';
+    holder.appendChild(svg);
+    document.body.appendChild(holder);
+    try {
+      if (hasFx) throw new Error('Effects need the high resolution path');
+      await doc.svg(svg, { x: 0, y: 0, width: w, height: h });
+    } catch (err) {
+      const blob = await renderRaster({ scale: 3, artboard: ab });
+      doc.addImage(await blobToDataURL(blob), 'PNG', 0, 0, w, h);
+    } finally {
+      holder.remove();
+    }
   }
   return doc.output('blob');
 }
 
+const MIME = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
+
 export async function exportAs(format, opts = {}) {
   const base = safeName(editor.doc.name);
+  const boards = opts.allArtboards ? editor.doc.artboards : [editor.doc.artboard];
+  const multi = boards.length > 1;
+  const fileBase = (ab) => (multi ? `${base} ${safeName(ab.name)}` : base);
+  const scaleTag = opts.scale && opts.scale !== 1 ? `@${opts.scale}x` : '';
   try {
-    if (format === 'svg') {
-      await saveFile(`${base}.svg`, exportSVGString({ background: opts.background !== false, selectionOnly: opts.selectionOnly }), 'image/svg+xml');
-    } else if (format === 'png') {
-      await saveFile(`${base}${opts.scale && opts.scale !== 1 ? '@' + opts.scale + 'x' : ''}.png`, await renderRaster({ scale: opts.scale || 1, background: opts.background !== false }), 'image/png');
-    } else if (format === 'jpg') {
-      await saveFile(`${base}.jpg`, await renderRaster({ scale: opts.scale || 1, type: 'image/jpeg', quality: opts.quality || 0.92 }), 'image/jpeg');
-    } else if (format === 'pdf') {
-      await saveFile(`${base}.pdf`, await renderPDF(), 'application/pdf');
+    if (format === 'pdf') {
+      await saveFile(`${base}.pdf`, await renderPDF(boards), 'application/pdf');
+    } else {
+      const files = [];
+      for (const ab of boards) {
+        if (format === 'svg') {
+          files.push([`${fileBase(ab)}.svg`, exportSVGString({ background: opts.background !== false, selectionOnly: opts.selectionOnly, outlineText: !!opts.outlineText, artboard: ab })]);
+        } else {
+          const blob = await renderRaster({ scale: opts.scale || 1, type: MIME[format], background: opts.background !== false, quality: opts.quality || 0.92, artboard: ab, selectionOnly: opts.selectionOnly });
+          files.push([`${fileBase(ab)}${scaleTag}.${format}`, blob]);
+        }
+      }
+      if (files.length === 1) {
+        await saveFile(files[0][0], files[0][1], format === 'svg' ? 'image/svg+xml' : MIME[format]);
+      } else {
+        const entries = {};
+        for (const [name, data] of files) {
+          entries[name] = typeof data === 'string' ? strToU8(data) : new Uint8Array(await data.arrayBuffer());
+        }
+        await saveFile(`${base} artboards.zip`, new Blob([zipSync(entries)], { type: 'application/zip' }), 'application/zip');
+      }
     }
-    editor.emit('toast', `Exported ${format.toUpperCase()}`);
+    editor.emit('toast', `Exported ${format.toUpperCase()}${multi ? ` (${boards.length} artboards)` : ''}`);
   } catch (err) {
     console.error(err);
     editor.emit('toast', `Export failed: ${err.message}`);
@@ -185,7 +239,9 @@ function svgSize(text) {
 export function importSVGText(text, name = 'Imported SVG', { fitArtboard = false, at = null } = {}) {
   const layer = editor.drawingLayer();
   if (!layer) return null;
-  const item = editor.project.importSVG(text, { insert: false, expandShapes: false, applyMatrix: true });
+  // Embedded font files are not needed for editing (text keeps its family name).
+  const clean = String(text).replace(/@font-face\s*{[^}]*}/g, '');
+  const item = editor.project.importSVG(clean, { insert: false, expandShapes: true, applyMatrix: true });
   if (!item) { editor.emit('toast', 'That SVG could not be read'); return null; }
   // Paper wraps the root in a clip group sized to the viewBox. Unwrap it for easy editing.
   if (item.clipped && item.children[0] && item.children[0].clipMask) {
@@ -196,13 +252,12 @@ export function importSVGText(text, name = 'Imported SVG', { fitArtboard = false
   layer.addChild(item);
   if (fitArtboard) {
     const { w, h } = svgSize(text);
-    editor.doc.artboard.width = Math.round(w);
-    editor.doc.artboard.height = Math.round(h);
+    Object.assign(editor.doc.artboard, { x: 0, y: 0, width: Math.round(w), height: Math.round(h) });
     editor.doc.name = name.replace(/\.svg$/i, '');
     editor.fitArtboard();
     editor.emit('doc');
   } else {
-    item.position = at || editor.view.center;
+    item.position = at || editor.artboardRect().center;
   }
   editor.select(item);
   history.commit('Import SVG');
@@ -219,8 +274,10 @@ export function placeImage(file, at = null) {
       const raster = new paper.Raster({ source: fr.result, insert: false });
       raster.data.kind = file.name || 'Image';
       raster.onLoad = () => {
+        raster.onLoad = null; // run once: later source reloads must not re-insert the image
         const { width, height } = editor.doc.artboard;
         const maxW = width * 0.8, maxH = height * 0.8;
+        if (!at) at = editor.artboardRect().center;
         const s = Math.min(1, maxW / raster.width, maxH / raster.height);
         raster.scale(s);
         raster.position = at || editor.view.center;

@@ -1,7 +1,7 @@
 {
   "name": "codexus-vector",
   "productName": "Codexus Vector",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Codexus Vector: a professional vector design studio for desktop, mobile and the web.",
   "author": {
     "name": "Codexus Technologies",
@@ -25,9 +25,9 @@
     "ios:open": "npx cap open ios",
     "harmony:prepare": "npm run build && node scripts/prepare-harmonyos.mjs",
     "icons": "python3 scripts/generate-icons.py",
-    "screenshots": "python3 scripts/screenshots.py"
+    "screenshots": "python3 scripts/screenshots.py",
+    "test": "python3 tests/e2e.py"
   },
-  "dependencies": {},
   "devDependencies": {
     "@capacitor/android": "^9.1.1",
     "@capacitor/cli": "^9.1.1",
@@ -35,10 +35,21 @@
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/ios": "^9.1.1",
     "@capacitor/share": "^9.0.2",
+    "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/montserrat": "^5.3.1",
+    "@fontsource/pacifico": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
+    "@fontsource/roboto-slab": "^5.3.1",
     "electron": "^45.6.1",
     "electron-builder": "^26.18.0",
+    "fflate": "^0.8.4",
+    "imagetracerjs": "^1.2.6",
     "jspdf": "^4.2.1",
+    "opentype.js": "^2.0.0",
     "paper": "^0.17.0",
+    "paperjs-offset": "^2.2.2",
     "svg2pdf.js": "^2.9.0",
     "vite": "^8.4.1",
     "vite-plugin-singlefile": "^2.3.4"

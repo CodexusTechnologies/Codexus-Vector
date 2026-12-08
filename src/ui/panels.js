@@ -1,17 +1,14 @@
 // Right side panels: Properties, Layers, Swatches and Align.
-import { editor, paper, colorToHex, kindOf, makeGradient } from '../core/editor.js';
+import { editor, paper, colorToHex, kindOf, makeGradient, gradientStops } from '../core/editor.js';
+import { BUNDLED_FAMILIES, SYSTEM_FAMILIES, primaryFamily } from '../core/fonts.js';
+import { setEffect, DEFAULT_SHADOW, DEFAULT_GLOW } from '../core/effects.js';
 import { history } from '../core/document.js';
 import { run } from '../core/commands.js';
 import { drawOverlay, renderUnder } from '../core/render.js';
 import { el } from './dialogs.js';
 import { icon } from './icons.js';
 
-export const FONTS = [
-  'Inter, system-ui, sans-serif', 'Arial, Helvetica, sans-serif', 'Helvetica Neue, Helvetica, sans-serif',
-  'Georgia, serif', 'Times New Roman, Times, serif', 'Garamond, serif', 'Courier New, monospace',
-  'Verdana, sans-serif', 'Trebuchet MS, sans-serif', 'Tahoma, sans-serif', 'Impact, sans-serif',
-  'Palatino Linotype, Palatino, serif', 'Segoe UI, sans-serif', 'system-ui, sans-serif', 'monospace'
-];
+export const FONTS = [...BUNDLED_FAMILIES, ...SYSTEM_FAMILIES];
 const BLEND = ['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity'];
 const DASHES = { Solid: null, Dashed: [12, 8], 'Short dash': [6, 6], Dotted: [0.01, 8], 'Dash dot': [14, 6, 0.01, 6] };
 
@@ -67,7 +64,8 @@ function fillTypeOf(color) {
 function gradientInfo(color) {
   const stops = color.gradient.stops;
   const angle = color.destination && color.origin ? color.destination.subtract(color.origin).angle : 0;
-  return { from: stops[0].color.toCSS(true), to: stops[stops.length - 1].color.toCSS(true), angle: Math.round(angle) };
+  const list = stops.map((st, i) => [st.color.toCSS(true), st.offset ?? i / Math.max(1, stops.length - 1)]);
+  return { from: list[0][0], to: list[list.length - 1][0], stops: list, angle: Math.round(angle) };
 }
 
 // Properties ---------------------------------------------------------------------------
@@ -79,7 +77,7 @@ function renderProperties(body) {
   if (!sel.length) {
     const ab = editor.doc.artboard;
     body.append(
-      el('div', { class: 'prop-caption' }, 'Document'),
+      el('div', { class: 'prop-caption' }, editor.doc.artboards.length > 1 ? `Artboard: ${ab.name}` : 'Document'),
       el('div', { class: 'grid2' },
         el('label', { class: 'mini' }, el('span', {}, 'W'), numInput(ab.width, (v) => { ab.width = Math.max(1, Math.round(v)); renderUnder(); history.commit('Artboard size'); editor.emit('doc'); }, { min: 1 })),
         el('label', { class: 'mini' }, el('span', {}, 'H'), numInput(ab.height, (v) => { ab.height = Math.max(1, Math.round(v)); renderUnder(); history.commit('Artboard size'); editor.emit('doc'); }, { min: 1 }))
@@ -125,8 +123,11 @@ function renderProperties(body) {
   body.append(...styleControls(first));
 
   if (sel.every((it) => it instanceof paper.PointText)) {
-    const fontSel = el('select', {}, ...FONTS.map((f) => el('option', { value: f, selected: f === first.fontFamily }, f.split(',')[0])));
-    if (!FONTS.includes(first.fontFamily)) fontSel.prepend(el('option', { value: first.fontFamily, selected: true }, String(first.fontFamily).split(',')[0]));
+    const cur = primaryFamily(first.fontFamily);
+    const fontSel = el('select', {},
+      el('optgroup', { label: 'Bundled (exact on every device)' }, ...BUNDLED_FAMILIES.map((f) => el('option', { value: f, selected: f === cur, style: `font-family:'${f}'` }, f))),
+      el('optgroup', { label: 'System fonts' }, ...SYSTEM_FAMILIES.map((f) => el('option', { value: f, selected: f === cur }, f))));
+    if (!FONTS.includes(cur)) fontSel.prepend(el('option', { value: first.fontFamily, selected: true }, cur));
     fontSel.addEventListener('change', () => { s.fontFamily = fontSel.value; applyCommit((it) => { it.fontFamily = fontSel.value; }, 'Font'); });
     const weight = el('select', {}, ...['300', '400', '500', '600', '700', '800', '900'].map((w) => el('option', { value: w, selected: String(first.fontWeight) === w || (first.fontWeight === 'normal' && w === '400') || (first.fontWeight === 'bold' && w === '700') }, ({ 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold', 800: 'Extra bold', 900: 'Black' })[w])));
     weight.addEventListener('change', () => { s.fontWeight = weight.value; applyCommit((it) => { it.fontWeight = weight.value; }, 'Font weight'); });
@@ -176,19 +177,38 @@ function styleControls(item) {
     hex.addEventListener('change', () => { const v = normalizeHex(hex.value); if (!v) return; ci.value = v; s.fill = v; if (item) applyCommit((it) => { it.fillColor = v; }, 'Fill color'); editor.emit('settings'); });
     out.push(el('div', { class: 'prop-row' }, el('span', {}, 'Color'), ci, hex));
   } else if (ft === 'linear' || ft === 'radial') {
+    g.stops = gradientStops(g).map((x) => [...x]);
     const apply = (live) => {
-      s.gradient = { ...g };
+      g.from = g.stops[0][0]; g.to = g.stops[g.stops.length - 1][0];
+      s.gradient = { ...g, stops: g.stops.map((x) => [...x]) };
       const fn = (it) => { it.fillColor = makeGradient(it.bounds, g, ft === 'radial'); };
       if (item) { if (live) applyLive(fn); else applyCommit(fn, 'Gradient'); }
-      editor.emit('settings');
+      if (!live) editor.emit('settings');
     };
     const preview = el('div', { class: 'grad-preview' });
-    const paint = () => { preview.style.background = ft === 'radial' ? `radial-gradient(circle, ${g.from}, ${g.to})` : `linear-gradient(${g.angle + 90}deg, ${g.from}, ${g.to})`; };
+    const css = () => gradientStops(g).map(([c, o]) => `${c} ${Math.round(o * 100)}%`).join(', ');
+    const paint = () => { preview.style.background = ft === 'radial' ? `radial-gradient(circle, ${css()})` : `linear-gradient(90deg, ${css()})`; };
     paint();
     out.push(preview);
-    out.push(el('div', { class: 'prop-row' }, el('span', {}, 'From'), colorInput(g.from, (v) => { g.from = v; paint(); apply(true); }, () => apply(false)),
-      el('span', {}, 'To'), colorInput(g.to, (v) => { g.to = v; paint(); apply(true); }, () => apply(false)),
-      el('button', { class: 'icon-btn', title: 'Swap colors', html: icon('swap', 16), onClick: () => { [g.from, g.to] = [g.to, g.from]; apply(false); editor.emit('selection'); } })));
+    const list = el('div', { class: 'grad-stops' });
+    const renderStops = () => {
+      list.innerHTML = '';
+      g.stops.forEach((st, i) => {
+        const pos = el('input', { type: 'range', min: 0, max: 100, value: Math.round(st[1] * 100), title: 'Position' });
+        pos.addEventListener('input', () => { st[1] = +pos.value / 100; paint(); apply(true); });
+        pos.addEventListener('change', () => apply(false));
+        list.append(el('div', { class: 'prop-row stop-row' },
+          colorInput(st[0], (v) => { st[0] = v; paint(); apply(true); }, () => apply(false)),
+          pos,
+          el('button', { class: 'icon-btn', title: 'Remove stop', disabled: g.stops.length <= 2, html: icon('close', 14), onClick: () => { g.stops.splice(i, 1); renderStops(); paint(); apply(false); } })));
+      });
+    };
+    renderStops();
+    out.push(list);
+    out.push(el('div', { class: 'prop-row' },
+      el('button', { class: 'btn btn-small', onClick: () => { const st = gradientStops(g); const mid = [st[Math.floor(st.length / 2)][0], 0.5]; g.stops.push(mid); g.stops.sort((a, b) => a[1] - b[1]); renderStops(); paint(); apply(false); } }, 'Add stop'),
+      el('button', { class: 'icon-btn', title: 'Reverse gradient', html: icon('swap', 16), onClick: () => { g.stops = g.stops.map(([c, o]) => [c, 1 - o]).reverse(); renderStops(); paint(); apply(false); } }),
+      el('span', { class: 'muted' }, 'G tool drags direction')));
     if (ft === 'linear') {
       const range = el('input', { type: 'range', min: -180, max: 180, value: g.angle });
       range.addEventListener('input', () => { g.angle = +range.value; paint(); apply(true); });
@@ -233,6 +253,17 @@ function styleControls(item) {
     const blend = el('select', {}, ...BLEND.map((m) => el('option', { value: m, selected: item.blendMode === m }, m.replace('-', ' '))));
     blend.addEventListener('change', () => applyCommit((it) => { it.blendMode = blend.value; }, 'Blend mode'));
     out.push(el('div', { class: 'prop-row' }, el('span', {}, 'Blend'), blend));
+
+    out.push(el('div', { class: 'prop-caption' }, 'Effects'));
+    const fx = (item.data && item.data.effects) || {};
+    const fxRow = (kind, label, defaults, cmd) => {
+      const on = !!(fx[kind] && fx[kind].enabled);
+      const box = el('input', { type: 'checkbox', checked: on });
+      box.addEventListener('change', () => applyCommit((it) => setEffect(it, kind, box.checked ? { ...((it.data.effects && it.data.effects[kind]) || defaults), enabled: true } : null), label));
+      return el('div', { class: 'prop-row' }, el('label', { class: 'opt-check' }, box, el('span', {}, label)), el('span', { class: 'spacer' }), el('button', { class: 'btn btn-small', onClick: () => run(cmd) }, 'Edit'));
+    };
+    out.push(fxRow('shadow', 'Drop shadow', DEFAULT_SHADOW, 'effect.shadow'));
+    out.push(fxRow('glow', 'Outer glow', DEFAULT_GLOW, 'effect.glow'));
   }
   return out;
 }
@@ -246,6 +277,8 @@ function normalizeHex(v) {
 // Layers -------------------------------------------------------------------------------
 const expanded = new Set();
 function renderLayers(body) {
+  // Never wipe a rename that is in progress.
+  if (body.querySelector('.rename')) return;
   body.innerHTML = '';
   const list = el('div', { class: 'layer-list' });
   const layers = editor.userLayers().slice().reverse();
@@ -255,7 +288,7 @@ function renderLayers(body) {
     const row = el('div', { class: `layer-row ${layer === active ? 'active' : ''}` },
       el('button', { class: `caret ${isOpen ? 'open' : ''}`, html: icon('chevron', 12), title: 'Show objects', onClick: (e) => { e.stopPropagation(); isOpen ? expanded.delete(layer.id) : expanded.add(layer.id); renderLayers(body); } }),
       el('span', { class: 'layer-dot', style: `background:${layer.data.color || '#ffa72a'}` }),
-      nameEditor(layer.name, (v) => { layer.name = v; history.commit('Rename layer'); editor.emit('layers'); }),
+      nameEditor(layer.name, (v) => { layer.name = v; history.commit('Rename layer'); editor.emit('layers'); }, `layer-${editor.userLayers().indexOf(layer)}`),
       el('span', { class: 'count' }, String(layer.children.length)),
       el('button', { class: 'icon-btn', title: layer.visible ? 'Hide layer' : 'Show layer', html: icon(layer.visible ? 'eye' : 'eyeOff', 15), onClick: (e) => { e.stopPropagation(); layer.visible = !layer.visible; editor.pruneSelection(); history.commit('Layer visibility'); editor.emit('layers'); editor.emit('selection'); } }),
       el('button', { class: 'icon-btn', title: layer.locked ? 'Unlock layer' : 'Lock layer', html: icon(layer.locked ? 'lock' : 'unlock', 15), onClick: (e) => { e.stopPropagation(); layer.locked = !layer.locked; if (layer.locked) editor.select(editor.selection.filter((it) => it.layer !== layer)); history.commit('Layer lock'); editor.emit('layers'); } })
@@ -267,7 +300,7 @@ function renderLayers(body) {
         const selected = editor.selection.includes(item);
         const r = el('div', { class: `item-row ${selected ? 'selected' : ''}` },
           el('span', { class: 'thumb', style: `background:${colorToHex(item.fillColor) || 'transparent'};border-color:${colorToHex(item.strokeColor) || 'var(--line)'}` }),
-          nameEditor(item.name || kindOf(item), (v) => { item.name = v; history.commit('Rename object'); editor.emit('layers'); }),
+          nameEditor(item.name || kindOf(item), (v) => { item.name = v; history.commit('Rename object'); editor.emit('layers'); }, `item-${item.id}`),
           el('button', { class: 'icon-btn', title: 'Visibility', html: icon(item.visible ? 'eye' : 'eyeOff', 14), onClick: (e) => { e.stopPropagation(); item.visible = !item.visible; editor.pruneSelection(); history.commit('Visibility'); editor.emit('layers'); } }),
           el('button', { class: 'icon-btn', title: 'Lock', html: icon(item.locked ? 'lock' : 'unlock', 14), onClick: (e) => { e.stopPropagation(); item.locked = !item.locked; editor.select(editor.selection.filter((x) => x !== item)); history.commit('Lock'); editor.emit('layers'); } })
         );
@@ -302,14 +335,27 @@ function renderLayers(body) {
   ));
 }
 
-function nameEditor(name, onRename) {
+// Rows re-render on click, so double clicks are detected by time and row key instead of the dblclick event.
+let lastNameClick = { key: null, time: 0 };
+function nameEditor(name, onRename, key = name) {
   const span = el('span', { class: 'name', title: 'Double click to rename' }, name);
-  span.addEventListener('dblclick', (e) => {
+  span.addEventListener('click', (e) => {
+    const now = performance.now();
+    const isDouble = lastNameClick.key === key && now - lastNameClick.time < 450;
+    lastNameClick = { key, time: isDouble ? 0 : now };
+    if (!isDouble) return;
     e.stopPropagation();
     const input = el('input', { class: 'rename', value: name });
     span.replaceWith(input);
     input.focus(); input.select();
-    const done = (ok) => { if (ok && input.value.trim()) onRename(input.value.trim()); else input.replaceWith(span); };
+    let finished = false;
+    const done = (ok) => {
+      if (finished) return;
+      finished = true;
+      const v = input.value.trim();
+      input.replaceWith(span);
+      if (ok && v && v !== name) onRename(v);
+    };
     input.addEventListener('keydown', (ev) => { ev.stopPropagation(); if (ev.key === 'Enter') done(true); if (ev.key === 'Escape') done(false); });
     input.addEventListener('blur', () => done(true));
   });
@@ -343,6 +389,28 @@ function renderSwatches(body) {
   body.append(grid, el('p', { class: 'hint' }, 'Click sets fill. Shift click sets stroke. Alt click removes.'));
 }
 
+// Artboards ------------------------------------------------------------------------------
+function renderArtboards(body) {
+  if (body.querySelector('.rename')) return;
+  body.innerHTML = '';
+  const list = el('div', { class: 'layer-list' });
+  editor.doc.artboards.forEach((ab, i) => {
+    const row = el('div', { class: `layer-row ${i === editor.doc.activeArtboard ? 'active' : ''}` },
+      el('span', { class: 'count' }, String(i + 1)),
+      nameEditor(ab.name, (v) => { ab.name = v; history.commit('Rename artboard'); editor.emit('artboards'); renderUnder(); }, `ab-${i}`),
+      el('span', { class: 'count' }, `${ab.width} × ${ab.height}`));
+    row.addEventListener('click', () => { editor.setActiveArtboard(i); editor.fitArtboard(); renderUnder(); renderArtboards(body); });
+    list.append(row);
+  });
+  body.append(list, el('div', { class: 'panel-actions' },
+    el('button', { class: 'icon-btn', title: 'New artboard', html: icon('plus', 16), onClick: () => run('artboard.new') }),
+    el('button', { class: 'icon-btn', title: 'Duplicate artboard with artwork', html: icon('copy', 16), onClick: () => run('artboard.duplicate') }),
+    el('button', { class: 'icon-btn', title: 'Artboard options', html: icon('sliders', 16), onClick: () => run('artboard.options') }),
+    el('button', { class: 'icon-btn', title: 'Artboard tool (Shift+O)', html: icon('artboard', 16), onClick: () => run('tool.artboard') }),
+    el('span', { class: 'spacer' }),
+    el('button', { class: 'icon-btn', title: 'Delete artboard', html: icon('trash', 16), onClick: () => run('artboard.delete') })));
+}
+
 // Align ---------------------------------------------------------------------------------
 function renderAlign(body) {
   const b = (ic, cmd, title) => el('button', { class: 'icon-btn', title, html: icon(ic, 18), onClick: () => run(cmd) });
@@ -359,12 +427,14 @@ export function buildPanels(container) {
   const props = el('div');
   const layers = el('div');
   const swatches = el('div');
+  const boards = el('div');
   const align = el('div');
   container.append(
     el('div', { class: 'sheet-handle', onClick: () => document.body.classList.remove('sheet-open') }),
     section('Properties', 'sliders', props),
     section('Align', 'alignHCenter', align),
     section('Layers', 'layers', layers),
+    section('Artboards', 'board', boards),
     section('Swatches', 'palette', swatches)
   );
   renderAlign(align);
@@ -384,4 +454,7 @@ export function buildPanels(container) {
   });
   refresh();
   renderSwatches(swatches);
+  renderArtboards(boards);
+  editor.on('artboards', () => renderArtboards(boards));
+  editor.on('history', () => renderArtboards(boards));
 }

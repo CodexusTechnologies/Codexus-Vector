@@ -8,7 +8,7 @@ import { platform } from '../core/platform.js';
 import { openDialog, field, el } from './dialogs.js';
 import { icon } from './icons.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 function presetGrid(onPick, current) {
   const grid = el('div', { class: 'preset-grid' });
@@ -55,14 +55,16 @@ function docDialog(mode) {
 function exportDialog() {
   let format = 'png';
   let scale = 2;
-  const formats = [['png', 'PNG', 'Pixel perfect image with transparency'], ['jpg', 'JPG', 'Small photo style image'], ['svg', 'SVG', 'Scalable vector for web and print'], ['pdf', 'PDF', 'Vector document for print and sharing']];
+  const formats = [['png', 'PNG', 'Pixel perfect image with transparency'], ['jpg', 'JPG', 'Small photo style image'], ['webp', 'WebP', 'Modern web image, very small files'], ['svg', 'SVG', 'Scalable vector for web and print'], ['pdf', 'PDF', 'Vector document, one page per artboard']];
   const fmtWrap = el('div', { class: 'export-formats' });
   const scaleRow = el('div', { class: 'prop-row' });
   const bgCheck = el('input', { type: 'checkbox', checked: !editor.doc.artboard.transparent });
   const selOnly = el('input', { type: 'checkbox', checked: false, disabled: !editor.selection.length });
+  const allBoards = el('input', { type: 'checkbox', checked: false, disabled: editor.doc.artboards.length < 2 });
+  const outlines = el('input', { type: 'checkbox', checked: false });
   const renderScale = () => {
     scaleRow.innerHTML = '';
-    scaleRow.style.display = format === 'png' || format === 'jpg' ? '' : 'none';
+    scaleRow.style.display = ['png', 'jpg', 'webp'].includes(format) ? '' : 'none';
     scaleRow.append(el('span', {}, 'Scale'), ...[0.5, 1, 2, 3, 4].map((s) => el('button', { class: `chip ${s === scale ? 'on' : ''}`, onClick: () => { scale = s; renderScale(); } }, `${s}x`)));
     const { width, height } = editor.doc.artboard;
     scaleRow.append(el('span', { class: 'muted' }, `${Math.round(width * scale)} × ${Math.round(height * scale)} px`));
@@ -78,8 +80,10 @@ function exportDialog() {
     wide: true,
     body: [fmtWrap, scaleRow,
       el('label', { class: 'field field-check' }, bgCheck, el('span', {}, 'Include artboard background')),
-      el('label', { class: 'field field-check' }, selOnly, el('span', {}, 'Selection only (SVG)'))],
-    buttons: [{ label: 'Cancel' }, { label: 'Export', primary: true, onClick: () => { exportAs(format, { scale, background: bgCheck.checked, selectionOnly: selOnly.checked }); } }]
+      el('label', { class: 'field field-check' }, selOnly, el('span', {}, 'Selection only')),
+      el('label', { class: 'field field-check' }, allBoards, el('span', {}, `All artboards (${editor.doc.artboards.length}), as one PDF or a zip of files`)),
+      el('label', { class: 'field field-check' }, outlines, el('span', {}, 'Convert text to outlines in SVG (fonts are embedded otherwise)'))],
+    buttons: [{ label: 'Cancel' }, { label: 'Export', primary: true, onClick: () => { exportAs(format, { scale, background: bgCheck.checked, selectionOnly: selOnly.checked, allArtboards: allBoards.checked && !selOnly.checked, outlineText: outlines.checked }); } }]
   });
 }
 

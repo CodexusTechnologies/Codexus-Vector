@@ -17,6 +17,11 @@ import { buildPanels } from './ui/panels.js';
 import { initAppDialogs } from './ui/appdialogs.js';
 import { toast } from './ui/dialogs.js';
 import { loadSample } from './core/sample.js';
+import { artboardTool, scissorsTool, knifeTool, eraserTool, shapeBuilderTool, rotateTool, reflectTool, gradientTool } from './tools/advanced.js';
+import { initEffects, refreshEffects } from './core/effects.js';
+import { initGuides } from './core/guides.js';
+import { registerFonts } from './core/fonts.js';
+import './ui/features.js';
 
 function boot() {
   const root = document.getElementById('app');
@@ -34,7 +39,14 @@ function boot() {
   Object.assign(editor.tools, {
     select: selectTool, direct: directTool, pen: penTool, pencil: pencilTool, brush: brushTool,
     rectangle: rectangleTool, ellipse: ellipseTool, polygon: polygonTool, star: starTool, line: lineTool,
-    text: textTool, eyedropper: eyedropperTool, hand: handTool, zoom: zoomTool
+    text: textTool, eyedropper: eyedropperTool, hand: handTool, zoom: zoomTool,
+    artboard: artboardTool, scissors: scissorsTool, knife: knifeTool, eraser: eraserTool,
+    shapebuilder: shapeBuilderTool, rotate: rotateTool, reflect: reflectTool, gradient: gradientTool
+  });
+  // Transform tools follow the selection when idle.
+  editor.on('selection', () => {
+    const t = editor.tools[editor.toolName];
+    if ((t === rotateTool || t === reflectTool) && !t.mode) t.activate();
   });
 
   initRender(document.getElementById('under'), document.getElementById('ruler-h'), document.getElementById('ruler-v'));
@@ -43,6 +55,9 @@ function boot() {
   initAppDialogs();
   initInput();
   initShortcuts();
+  initEffects();
+  initGuides(document.getElementById('ruler-h'), document.getElementById('ruler-v'));
+  registerFonts().then(() => { editor.view.update(); refreshEffects(); });
 
   const resize = () => {
     const r = stage.getBoundingClientRect();
@@ -56,8 +71,8 @@ function boot() {
 
   // Persist light weight preferences.
   editor.on('settings', () => {
-    const { showGrid, snapToGrid, smartGuides, gridSize, rulers, theme, fill, stroke, strokeWidth, fillType, gradient, cornerRadius, sides, points, innerRatio, smoothing, fontFamily, fontSize, fontWeight } = editor.settings;
-    try { localStorage.setItem('codexus-vector:prefs', JSON.stringify({ showGrid, snapToGrid, smartGuides, gridSize, rulers, theme, fill, stroke, strokeWidth, fillType, gradient, cornerRadius, sides, points, innerRatio, smoothing, fontFamily, fontSize, fontWeight })); } catch { /* ignore */ }
+    const { showGrid, showGuides, lockGuides, eraserSize, moveArtworkWithArtboard, snapToGrid, smartGuides, gridSize, rulers, theme, fill, stroke, strokeWidth, fillType, gradient, cornerRadius, sides, points, innerRatio, smoothing, fontFamily, fontSize, fontWeight } = editor.settings;
+    try { localStorage.setItem('codexus-vector:prefs', JSON.stringify({ showGrid, showGuides, lockGuides, eraserSize, moveArtworkWithArtboard, snapToGrid, smartGuides, gridSize, rulers, theme, fill, stroke, strokeWidth, fillType, gradient, cornerRadius, sides, points, innerRatio, smoothing, fontFamily, fontSize, fontWeight })); } catch { /* ignore */ }
   });
   editor.on('layout', () => setTimeout(resize, 220));
 
@@ -126,7 +141,7 @@ function boot() {
     document.body.classList.add('is-desktop');
   }
   document.body.classList.add('ready');
-  window.codexus = { editor, run, commands };
+  window.codexus = { editor, run, commands, history };
 }
 
 boot();

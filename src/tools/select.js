@@ -3,6 +3,7 @@ import { editor, paper } from '../core/editor.js';
 import { history } from '../core/document.js';
 import { overlayState, drawOverlay } from '../core/render.js';
 import { editText } from './text.js';
+import { guideAt, dragGuide } from '../core/guides.js';
 
 const CURSORS = {
   nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize',
@@ -15,7 +16,15 @@ export function hitItem(point, { deep = false } = {}) {
     match: (h) => editor.isEditable(h.item)
   });
   if (!hit) return null;
-  return deep ? hit.item : editor.topLevel(hit.item);
+  if (deep) return hit.item;
+  // Inside an entered (isolated) group, pick its direct children.
+  const g = editor.enteredGroup;
+  if (g && g.isInserted() && hit.item.isDescendant(g)) {
+    let it = hit.item;
+    while (it.parent && it.parent !== g) it = it.parent;
+    return it;
+  }
+  return editor.topLevel(hit.item);
 }
 
 export function handleAt(point) {
@@ -25,8 +34,11 @@ export function handleAt(point) {
 
 function snapCandidates() {
   const xs = [], ys = [];
-  const { width, height } = editor.doc.artboard;
-  xs.push(0, width / 2, width); ys.push(0, height / 2, height);
+  editor.doc.artboards.forEach((ab) => {
+    const r = editor.artboardRect(ab);
+    xs.push(r.left, r.center.x, r.right); ys.push(r.top, r.center.y, r.bottom);
+  });
+  if (editor.settings.showGuides) editor.doc.guides.forEach((g) => (g.axis === 'x' ? xs : ys).push(g.pos));
   const items = editor.allTopLevelItems().filter((it) => !editor.selection.includes(it) && it.visible).slice(0, 300);
   items.forEach((it) => {
     const b = it.bounds;
@@ -70,14 +82,19 @@ export const selectTool = {
       }
       return;
     }
-    const item = hitItem(e.point);
+    let item = hitItem(e.point);
+    if (editor.enteredGroup && (!item || !item.isDescendant(editor.enteredGroup))) {
+      editor.enteredGroup = null;
+      item = hitItem(e.point);
+    }
     if (item && e.isDouble && item instanceof paper.PointText) {
       editText(item);
       return;
     }
-    if (item && e.isDouble && item instanceof paper.Group) {
-      // Double click a group to select the object inside it.
-      const inner = hitItem(e.point, { deep: true });
+    if (item && e.isDouble && item instanceof paper.Group && !item.clipped) {
+      // Double click a group to enter it and work on the objects inside.
+      editor.enteredGroup = item;
+      const inner = hitItem(e.point);
       if (inner) { editor.select(inner); this.mode = 'move'; this.prepareMove(e); return; }
     }
     if (item) {
@@ -86,6 +103,8 @@ export const selectTool = {
       this.mode = editor.selection.length ? 'move' : null;
       if (this.mode) this.prepareMove(e);
     } else {
+      const guide = guideAt(e.point);
+      if (guide) { this.mode = null; dragGuide(guide, false); return; }
       if (!e.modifiers.shift) editor.clearSelection();
       this.mode = 'marquee';
       this.additive = e.modifiers.shift;
@@ -214,8 +233,8 @@ export const selectTool = {
   move(e) {
     const h = editor.selection.length ? handleAt(e.point) : null;
     if (h) { editor.stage.style.cursor = CURSORS[h.name]; if (overlayState.hover) { overlayState.hover = null; drawOverlay(); } return; }
-    editor.stage.style.cursor = 'default';
     const item = hitItem(e.point);
+    editor.stage.style.cursor = !item && guideAt(e.point) ? 'move' : 'default';
     if (item !== overlayState.hover) { overlayState.hover = item; drawOverlay(); }
   },
 

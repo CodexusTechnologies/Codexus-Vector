@@ -6,6 +6,7 @@ import { setTool, isTyping } from './input.js';
 import { drawOverlay, renderUnder } from './render.js';
 import { directTool } from '../tools/direct.js';
 import { platform } from './platform.js';
+import { planarDivide, outlineStroke } from './geometry.js';
 
 export const commands = {};
 
@@ -208,23 +209,10 @@ register('path.exclude', { label: 'Exclude overlap', key: 'Mod+Alt+X', enabled: 
 register('path.divide', {
   label: 'Divide shapes', enabled: has2, run: () => {
     const items = pathItems();
-    if (items.length < 2) return;
-    let pieces = [items[0]];
-    for (let i = 1; i < items.length; i++) {
-      const cutter = items[i];
-      const next = [];
-      pieces.forEach((p) => {
-        const inside = p.intersect(cutter, { insert: false });
-        const outside = p.subtract(cutter, { insert: false });
-        [inside, outside].forEach((r) => { if (r && !r.isEmpty()) { r.style = p.style; next.push(r); } });
-      });
-      const rest = cutter.subtract(items[0], { insert: false });
-      if (rest && !rest.isEmpty()) { rest.style = cutter.style; next.push(rest); }
-      pieces = next;
-    }
-    const top = items[items.length - 1];
+    if (items.length < 2) { editor.emit('toast', 'Select two or more shapes'); return; }
+    const pieces = planarDivide(items);
     const g = new paper.Group({ insert: false });
-    g.insertAbove(top);
+    g.insertAbove(items[items.length - 1]);
     g.addChildren(pieces);
     g.data.kind = 'Divided shapes';
     items.forEach((it) => it.remove());
@@ -291,33 +279,12 @@ register('path.outline', {
   label: 'Outline stroke', enabled: hasSel, run: () => {
     const out = [];
     sel().forEach((it) => {
-      if (!(it instanceof paper.Path) || !it.strokeColor || !it.strokeWidth) return out.push(it);
-      const w = it.strokeWidth / 2;
-      const flat = it.clone({ insert: false });
-      flat.flatten(Math.max(0.5, w / 4));
-      const left = [], right = [];
-      const n = flat.segments.length;
-      flat.segments.forEach((s, i) => {
-        const off = flat.getOffsetOf(s.point);
-        const normal = flat.getNormalAt(Math.min(flat.length, Math.max(0, off))) || new paper.Point(0, 1);
-        left.push(s.point.add(normal.multiply(w)));
-        right.unshift(s.point.subtract(normal.multiply(w)));
-      });
-      let shape;
-      if (it.closed) {
-        const outer = new paper.Path({ segments: left, closed: true, insert: false });
-        const inner = new paper.Path({ segments: right, closed: true, insert: false });
-        shape = outer.exclude(inner, { insert: false });
-      } else {
-        shape = new paper.Path({ segments: [...left, ...right], closed: true, insert: false });
-      }
-      shape.fillColor = it.strokeColor;
-      shape.strokeColor = null;
-      shape.data.kind = 'Outlined stroke';
+      if (!isPathLike(it) || !it.strokeColor || !it.strokeWidth) { out.push(it); return; }
+      const shape = outlineStroke(it);
+      if (!shape) { out.push(it); return; }
       shape.insertAbove(it);
       if (it.fillColor) { it.strokeColor = null; out.push(it); } else it.remove();
       out.push(shape);
-      if (n < 2) shape.remove();
     });
     editor.select(out.filter((o) => o.isInserted()));
     commitSel('Outline stroke');
@@ -326,7 +293,7 @@ register('path.outline', {
 
 // Align and distribute -----------------------------------------------------------------
 function alignBounds() {
-  if (editor.selection.length === 1) return new paper.Rectangle(0, 0, editor.doc.artboard.width, editor.doc.artboard.height);
+  if (editor.selection.length === 1) return editor.artboardRect();
   return editor.selectionBounds();
 }
 function align(mode) {
@@ -434,10 +401,12 @@ register('help.website', { label: 'Codexus Vector on GitHub', run: () => window.
 // Tools ---------------------------------------------------------------------------
 export const TOOL_KEYS = {
   select: 'V', direct: 'A', pen: 'P', pencil: 'N', brush: 'B', rectangle: 'M', ellipse: 'L',
-  polygon: 'Y', star: 'S', line: '\\', text: 'T', eyedropper: 'I', hand: 'H', zoom: 'Z'
+  polygon: 'Y', star: 'S', line: '\\', text: 'T', eyedropper: 'I', hand: 'H', zoom: 'Z',
+  artboard: 'Shift+O', scissors: 'C', knife: 'K', eraser: 'Shift+E', shapebuilder: 'Shift+M',
+  rotate: 'R', reflect: 'O', gradient: 'G'
 };
 Object.entries(TOOL_KEYS).forEach(([tool, key]) => {
-  const names = { select: 'Selection', direct: 'Direct Selection', eyedropper: 'Eyedropper' };
+  const names = { select: 'Selection', direct: 'Direct Selection', eyedropper: 'Eyedropper', shapebuilder: 'Shape Builder' };
   register(`tool.${tool}`, { label: `${names[tool] || tool[0].toUpperCase() + tool.slice(1)} tool`, key, run: () => setTool(tool) });
 });
 
@@ -489,7 +458,7 @@ export function initShortcuts() {
       commitSel('Nudge');
       return;
     }
-    if (e.key === 'Escape') { editor.clearSelection(); return; }
+    if (e.key === 'Escape') { if (editor.enteredGroup) { const g = editor.enteredGroup; editor.enteredGroup = null; editor.select(g); } else editor.clearSelection(); return; }
     for (const c of Object.values(commands)) {
       if (matches(e, c.key) || matches(e, c.alt)) {
         if (c.key === 'Tab' && e.key !== 'Tab') continue;

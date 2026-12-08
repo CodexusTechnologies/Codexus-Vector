@@ -10,16 +10,19 @@ import { icon } from './icons.js';
 export const MENUS = [
   { label: 'File', items: ['file.new', 'file.open', 'file.sample', '-', 'file.save', 'file.saveAs', '-', 'file.place', 'file.export', '-', 'file.setup', 'file.reset'] },
   { label: 'Edit', items: ['edit.undo', 'edit.redo', '-', 'edit.cut', 'edit.copy', 'edit.paste', 'edit.pasteInPlace', 'edit.duplicate', 'edit.delete', '-', 'edit.selectAll', 'edit.selectAllLayers', 'edit.deselect', 'edit.selectSameFill'] },
-  { label: 'Object', items: ['object.group', 'object.ungroup', '-', 'arrange.front', 'arrange.forward', 'arrange.backward', 'arrange.back', '-', 'object.flipH', 'object.flipV', 'object.rotateCW', 'object.rotateCCW', '-', 'object.clip', 'object.releaseClip', '-', 'object.lock', 'object.unlockAll', 'object.hide', 'object.showAll', '-', 'layer.new', 'layer.delete', 'layer.moveSelection'] },
-  { label: 'Path', items: ['path.unite', 'path.subtract', 'path.intersect', 'path.exclude', 'path.divide', '-', 'path.compound', 'path.releaseCompound', '-', 'path.join', 'path.close', 'path.outline', '-', 'path.simplify', 'path.smooth', 'path.flatten', 'path.reverse'] },
+  { label: 'Object', items: ['object.group', 'object.ungroup', '-', 'arrange.front', 'arrange.forward', 'arrange.backward', 'arrange.back', '-', 'object.transformEach', 'object.flipH', 'object.flipV', 'object.rotateCW', 'object.rotateCCW', '-', 'object.repeatRadial', 'object.repeatGrid', 'object.repeatMirror', 'object.blend', '-', 'object.clip', 'object.releaseClip', 'object.imageTrace', '-', 'object.lock', 'object.unlockAll', 'object.hide', 'object.showAll', '-', 'layer.new', 'layer.delete', 'layer.moveSelection'] },
+  { label: 'Path', items: ['path.unite', 'path.subtract', 'path.intersect', 'path.exclude', 'path.divide', '-', 'path.compound', 'path.releaseCompound', '-', 'path.offset', 'path.outline', 'path.roundCorners', '-', 'path.join', 'path.close', 'path.addAnchors', 'path.simplify', 'path.smooth', 'path.flatten', 'path.reverse'] },
+  { label: 'Type', items: ['tool.text', '-', 'type.outlines', 'type.onPath'] },
+  { label: 'Effect', items: ['effect.shadow', 'effect.glow', 'effect.clear', '-', 'effect.warp', 'effect.pucker', 'effect.twist', 'effect.roughen', 'effect.zigzag'] },
   { label: 'Align', items: ['align.left', 'align.hcenter', 'align.right', 'align.top', 'align.vcenter', 'align.bottom', '-', 'align.distH', 'align.distV', 'align.spaceH', 'align.spaceV'] },
-  { label: 'View', items: ['view.zoomIn', 'view.zoomOut', 'view.fit', 'view.actual', 'view.fitSelection', '-', 'view.rulers', 'view.grid', 'view.snap', 'view.guides', '-', 'view.panels', 'view.theme', 'view.palette'] },
+  { label: 'View', items: ['view.zoomIn', 'view.zoomOut', 'view.fit', 'artboard.fitAll', 'view.actual', 'view.fitSelection', '-', 'artboard.new', 'artboard.duplicate', 'artboard.delete', 'artboard.options', 'artboard.fitToArtwork', 'artboard.prev', 'artboard.next', '-', 'view.rulers', 'view.grid', 'view.snap', 'view.guides', 'view.showGuides', 'view.lockGuides', 'view.centerGuides', 'view.clearGuides', '-', 'view.panels', 'view.theme', 'view.palette'] },
   { label: 'Help', items: ['help.shortcuts', 'help.about', 'help.website'] }
 ];
 
 export const TOOLS = [
   { id: 'select', label: 'Selection' },
   { id: 'direct', label: 'Direct selection' },
+  { id: 'artboard', label: 'Artboard' },
   { id: 'pen', label: 'Pen' },
   { id: 'pencil', label: 'Pencil' },
   { id: 'brush', label: 'Brush' },
@@ -29,6 +32,13 @@ export const TOOLS = [
   { id: 'star', label: 'Star' },
   { id: 'line', label: 'Line' },
   { id: 'text', label: 'Text' },
+  { id: 'shapebuilder', label: 'Shape Builder' },
+  { id: 'scissors', label: 'Scissors' },
+  { id: 'knife', label: 'Knife' },
+  { id: 'eraser', label: 'Eraser' },
+  { id: 'rotate', label: 'Rotate' },
+  { id: 'reflect', label: 'Reflect' },
+  { id: 'gradient', label: 'Gradient' },
   { id: 'eyedropper', label: 'Eyedropper' },
   { id: 'hand', label: 'Hand' },
   { id: 'zoom', label: 'Zoom' }
@@ -163,6 +173,14 @@ function hintFor(tool) {
     star: 'Drag from the center. Shift keeps it upright.',
     line: 'Drag to draw. Shift snaps to 45 degrees.',
     text: 'Click to type. Ctrl or Cmd plus Enter to finish.',
+    artboard: 'Drag on the pasteboard to add an artboard. Drag one to move it, use the handles to resize, Delete removes it.',
+    shapebuilder: 'Drag across regions to merge them. Alt drag to delete regions.',
+    scissors: 'Click a path outline to cut it at that point.',
+    knife: 'Drag fully across filled shapes to slice them.',
+    eraser: 'Drag over filled shapes to erase. Set the size in the options bar.',
+    rotate: 'Click to set the origin, drag to rotate. Shift snaps to 45 degrees, Alt copies. Alt click for exact values.',
+    reflect: 'Click to set the origin, drag to reflect. Shift snaps to 45 degrees, Alt copies. Alt click for exact values.',
+    gradient: 'Drag across selected objects to set the gradient direction. Alt drag for a radial gradient.',
     eyedropper: 'Click an object to copy its colors to the selection.',
     hand: 'Drag to pan. Hold Space with any tool to pan.',
     zoom: 'Click to zoom in, Alt click to zoom out, drag to zoom into an area.'
@@ -205,6 +223,14 @@ function renderOptions(bar) {
     bar.append(toggle('Snap to grid', s.snapToGrid, (v) => { s.snapToGrid = v; }));
     bar.append(num('Grid', s.gridSize, (v) => { s.gridSize = Math.max(2, v); editor.emit('view'); }, { min: 2, max: 500 }));
   }
+  if (t === 'eraser') bar.append(num('Size', s.eraserSize, (v) => { s.eraserSize = Math.max(1, v); editor.emit('settings'); }, { min: 1, max: 1000 }));
+  if (t === 'artboard') {
+    bar.append(toggle('Move artwork with artboard', s.moveArtworkWithArtboard, (v) => { s.moveArtworkWithArtboard = v; }));
+    bar.append(el('button', { class: 'btn btn-small', onClick: () => run('artboard.new') }, 'New artboard'));
+    bar.append(el('button', { class: 'btn btn-small', onClick: () => run('artboard.options') }, 'Options'));
+    bar.append(el('button', { class: 'btn btn-small', onClick: () => run('artboard.fitToArtwork') }, 'Fit to artwork'));
+  }
+  if (t === 'shapebuilder') bar.append(el('span', { class: 'muted' }, editor.selection.length > 1 ? 'Drag across regions to merge them. Alt drag deletes regions.' : 'Select two or more overlapping shapes first'));
   if (t === 'hand' || t === 'zoom') {
     bar.append(el('button', { class: 'btn btn-small', onClick: () => run('view.fit') }, 'Fit artboard'));
     bar.append(el('button', { class: 'btn btn-small', onClick: () => run('view.actual') }, '100%'));

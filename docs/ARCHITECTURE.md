@@ -27,6 +27,12 @@ The build is a single self contained HTML file. This choice lets the exact same 
   <tr><td>src/core/commands.js</td><td>The command registry. Every menu item, shortcut and palette entry is a command with an id, label, shortcut, enabled state and action. Path operations, arrange, align and layer commands are implemented here.</td></tr>
   <tr><td>src/core/io.js</td><td>Import of .cxv, SVG and images, export of SVG, PNG, JPG and vector PDF.</td></tr>
   <tr><td>src/core/platform.js</td><td>One saving and opening API with a backend per platform: native save dialogs on desktop and in Chromium browsers, Filesystem and the share sheet on Android and iOS, a native bridge on HarmonyOS, and downloads everywhere else.</td></tr>
+  <tr><td>src/core/geometry.js</td><td>Planar division (Divide and Shape Builder), Offset Path, Outline Stroke, Round Corners, distortions and warps, Blend and Repeat.</td></tr>
+  <tr><td>src/core/fonts.js</td><td>Bundled typefaces, glyph outlines for Create Outlines, Text on Path and faithful exports, and font embedding for SVG.</td></tr>
+  <tr><td>src/core/effects.js</td><td>Live Drop Shadow and Outer Glow, rendered at the correct size for every zoom level and exported as SVG filters.</td></tr>
+  <tr><td>src/core/guides.js</td><td>Ruler guides: creation from rulers, moving, deleting and snapping.</td></tr>
+  <tr><td>src/ui/features.js</td><td>Feature commands with live preview dialogs: effects, distortions, path tools, Blend, Repeat, Transform Each, Image Trace, type and artboard commands.</td></tr>
+  <tr><td>tests/e2e.py</td><td>End to end test suite that drives the real app in a browser.</td></tr>
   <tr><td>src/tools/</td><td>Each tool is an object with down, drag, up and move handlers plus optional key handling and activation hooks.</td></tr>
   <tr><td>src/ui/</td><td>Menu bar, tool rail, options bar, status bar, panels, dialogs, command palette and the icon set.</td></tr>
 </table>
@@ -42,16 +48,18 @@ A .cxv file is JSON:
 ```json
 {
   "format": "codexus-vector",
-  "version": 1,
+  "version": 2,
   "name": "Sunset Poster",
-  "artboard": { "width": 1200, "height": 800, "background": "#0f1124", "transparent": false },
+  "artboards": [{ "name": "Poster", "x": 0, "y": 0, "width": 1200, "height": 800, "background": "#0f1124", "transparent": false }],
+  "activeArtboard": 0,
+  "guides": [{ "axis": "y", "pos": 400 }],
   "swatches": ["#ffa72a", "#1f2236"],
   "activeLayer": 2,
   "layers": [ ["Layer", { "name": "Sky", "children": [] }] ]
 }
 ```
 
-Each layer holds the full scene graph of its objects, including paths, compound paths, groups, clip groups, text and embedded images.
+Each layer holds the full scene graph of its objects, including paths, compound paths, groups, clip groups, text and embedded images. Effects are stored on each object. Version 1 files (one artboard) open automatically and are upgraded on save.
 
 ## Platform bridges
 

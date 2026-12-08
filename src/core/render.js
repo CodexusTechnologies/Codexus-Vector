@@ -35,9 +35,15 @@ export function renderUnder() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = cssVar('--pasteboard', '#15172a');
   ctx.fillRect(0, 0, vs.width, vs.height);
-  const { width, height, background, transparent } = editor.doc.artboard;
-  const a = editor.view.projectToView(new paper.Point(0, 0));
-  const b = editor.view.projectToView(new paper.Point(width, height));
+  const boards = editor.doc.artboards;
+  boards.forEach((ab, index) => drawArtboard(ab, index === editor.doc.activeArtboard, boards.length > 1));
+  renderRulers();
+}
+
+function drawArtboard(ab, active, labelled) {
+  const { width, height, background, transparent } = ab;
+  const a = editor.view.projectToView(new paper.Point(ab.x || 0, ab.y || 0));
+  const b = editor.view.projectToView(new paper.Point((ab.x || 0) + width, (ab.y || 0) + height));
   const w = b.x - a.x, h = b.y - a.y;
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.45)';
@@ -74,10 +80,14 @@ export function renderUnder() {
     ctx.stroke();
     ctx.restore();
   }
-  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = active && labelled ? ACCENT : 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = active && labelled ? 1.5 : 1;
   ctx.strokeRect(Math.round(a.x) + 0.5, Math.round(a.y) + 0.5, Math.round(w), Math.round(h));
-  renderRulers();
+  if (labelled) {
+    ctx.font = '11px Inter, system-ui, sans-serif';
+    ctx.fillStyle = active ? ACCENT : cssVar('--muted', '#8f94ad');
+    ctx.fillText(ab.name || 'Artboard', a.x, a.y - 6);
+  }
 }
 
 function niceStep(zoom) {
@@ -181,6 +191,19 @@ export function drawOverlay() {
       editor.handles.push({ name: 'rotate', point: rp });
     }
   }
+
+  if (editor.settings.showGuides) {
+    const vb = editor.view.bounds;
+    editor.doc.guides.forEach((g) => {
+      const line = g.axis === 'x'
+        ? new Path.Line({ from: [g.pos, vb.top - 10], to: [g.pos, vb.bottom + 10], insert: false })
+        : new Path.Line({ from: [vb.left - 10, g.pos], to: [vb.right + 10, g.pos], insert: false });
+      line.strokeColor = g === overlayState.activeGuide ? GUIDE : '#22d3ee';
+      line.strokeWidth = px(1);
+      ov(line);
+    });
+  }
+  if (overlayState.artboardFrame) overlayState.artboardFrame(ov, px);
 
   if (overlayState.marquee) {
     ov(new Path.Rectangle({ rectangle: overlayState.marquee, strokeColor: ACCENT, strokeWidth: px(1), dashArray: [px(4), px(3)], fillColor: new paper.Color(1, 0.65, 0.16, 0.08), insert: false }));

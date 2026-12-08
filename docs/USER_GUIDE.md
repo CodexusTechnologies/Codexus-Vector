@@ -20,7 +20,7 @@ Your work is saved automatically in the background. If the window closes unexpec
 * **Document name** in the center can be edited directly.
 * **Undo and Redo**, the **zoom level**, the **command palette**, the **theme switch**, the **panels switch** and the **Export** button sit on the right.
 * **Options bar** under the menu shows settings for the active tool, such as stroke width, corner radius, number of sides or pencil smoothing.
-* **Tool rail** on the left holds the fourteen tools and the fill and stroke indicator. Click the indicator to swap fill and stroke.
+* **Tool rail** on the left holds the twenty two tools and the fill and stroke indicator. Click the indicator to swap fill and stroke.
 * **Rulers** run along the top and left edge and show the cursor position.
 * **Panels** on the right: Properties, Align, Layers and Swatches. Click a panel title to collapse it.
 * **Status bar** at the bottom shows the artboard size, cursor position, selection count, active layer and a tip for the active tool.
@@ -157,7 +157,62 @@ On phones and tablets the finished file opens the share sheet, so you can save i
 
 **File, Document setup** changes the name, size and background of the artboard, including a transparent background. When nothing is selected, the Properties panel also shows the artboard size and background for quick changes.
 
-## 14. Tips
+## 14. Artboards
+
+A document can hold as many artboards as you need. Use **View, New artboard**, the plus button in the **Artboards** panel, or the **Artboard tool** (Shift+O):
+
+* Drag on the empty pasteboard to draw a new artboard.
+* Click an artboard to make it active; drag it to move it. With **Move artwork with artboard** on, its artwork moves too.
+* Drag the square handles to resize, press **Delete** to remove the active artboard, double click for exact values.
+* **Duplicate artboard** copies an artboard together with its artwork. **Fit artboard to artwork** wraps the active artboard around everything on the canvas.
+* **Alt+]** and **Alt+[** step through artboards, **Ctrl+Alt+9** shows them all.
+
+Alignment to the artboard, document settings and export all use the active artboard. Tick **All artboards** in the export dialog to produce one PDF page per artboard, or a zip with one image per artboard.
+
+## 15. Guides
+
+Drag from the top ruler to create a horizontal guide or from the left ruler for a vertical one. Objects snap to guides while you move them. Drag a guide with the Selection tool to reposition it, or drop it back on a ruler to delete it. The View menu can show, lock, center and clear guides.
+
+## 16. Shape Builder, Knife, Scissors and Eraser
+
+* **Shape Builder** (Shift+M): select overlapping shapes, choose the tool and drag across the regions you want to combine. Hold **Alt** and click or drag to delete regions.
+* **Knife** (K): drag fully across filled shapes to slice them into separate pieces.
+* **Scissors** (C): click a path outline to cut it at that point. A closed shape opens; an open path splits in two.
+* **Eraser** (Shift+E): drag over filled shapes to erase. Set the size in the options bar. With a selection, only the selected shapes are erased.
+
+## 17. Rotate, Reflect, Gradient and Transform Each
+
+* **Rotate** (R) and **Reflect** (O): click once to place the origin, then drag. Shift snaps to 45 degrees and Alt makes a copy. Alt click opens a dialog for exact values.
+* **Gradient** (G): drag across selected objects to set the gradient direction; Alt drag makes a radial gradient. In the Properties panel, add as many color stops as you like, move them with their sliders, or reverse the gradient.
+* **Transform each** (Ctrl+Alt+Shift+D): scale, move, rotate and reflect each object around its own center, optionally with random variation and a number of copies.
+
+## 18. Effects, distortions and warps
+
+* **Effect, Drop shadow** and **Effect, Outer glow** add editable effects. Toggle them in the Effects section of the Properties panel and click **Edit** to change color, opacity, offset and blur.
+* **Warp** bends artwork into an arc, arch, bulge, wave, flag, rise or squeeze.
+* **Pucker and bloat**, **Twist**, **Roughen** and **Zig zag** reshape paths.
+
+Every dialog shows a live preview. Cancel restores the original artwork.
+
+## 19. Repeat and Blend
+
+* **Repeat radial** arranges copies in a circle, **Repeat grid** in rows and columns, and **Repeat mirror** reflects the selection next to itself.
+* **Blend** creates smooth steps between two selected objects, morphing their shape, color, stroke and opacity.
+
+## 20. Typography extras
+
+Codexus Vector includes seven typefaces that look identical on every device: Inter, Montserrat, Playfair Display, Roboto Slab, JetBrains Mono, Bebas Neue and Pacifico. System fonts are available too.
+
+* **Type, Create outlines** (Ctrl+Shift+O) converts text into editable vector shapes.
+* **Type, Text on path**: select one text object and one path, then choose alignment, offset and side.
+
+When you export PNG, JPG, WebP or PDF, text is converted to outlines automatically, so it always looks exactly as designed. SVG exports embed the fonts, or convert text to outlines if you tick that option.
+
+## 21. Image Trace
+
+Place an image, select it and choose **Object, Image trace**. Pick a preset (Black and white, 3, 6 or 16 colors, High fidelity or Smooth shapes), adjust the number of colors and the speck size, and decide whether to ignore white areas and keep the original image.
+
+## 22. Tips
 
 * Press **Ctrl+K** and start typing to run any command without hunting through menus.
 * Hold **Alt** while dragging to duplicate, then press **Ctrl+D** to repeat duplicates quickly.
