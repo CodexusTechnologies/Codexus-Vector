@@ -119,12 +119,7 @@ npm run preview
 
 1. Update the version in `package.json`, `android/app/build.gradle` (versionName and versionCode), `ios/App/App.xcodeproj` (MARKETING_VERSION), `harmonyos/AppScope/app.json5` and `src/ui/appdialogs.js`.
 2. Add the changes to `CHANGELOG.md` and `docs/RELEASE_NOTES.md`.
-3. Commit, then tag and push:
-
-```bash
-git tag v1.0.1
-git push origin v1.0.1
-```
+3. Commit and push to `main`. When the version in `package.json` changes, the **Build and Release** workflow creates the tag `v<version>` automatically. Pushing a tag yourself or running the workflow from the Actions tab works too.
 
 The **Build and Release** workflow builds every package in parallel and publishes a GitHub Release with all files attached. The README download links always point to the newest release.
 

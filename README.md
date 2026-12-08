@@ -339,12 +339,7 @@ npm run mobile:sync  # copy the build into the Android and iOS projects
 npm run harmony:prepare
 ```
 
-Releases are fully automated. Push a version tag and GitHub Actions builds the Windows, macOS, Linux, Android and iOS packages plus the web and HarmonyOS bundles, then publishes them together on the Releases page:
-
-```bash
-git tag v1.0.1
-git push origin v1.0.1
-```
+Releases are fully automated. Raise the version in `package.json` and push to `main`: GitHub Actions builds the Windows, macOS, Linux, Android and iOS packages plus the web and HarmonyOS bundles, creates the version tag and publishes everything together on the Releases page.
 
 The internal design of the editor is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and every user facing feature is documented in the [user guide](docs/USER_GUIDE.md).
 

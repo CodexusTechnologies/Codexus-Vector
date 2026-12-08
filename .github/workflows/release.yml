@@ -1,10 +1,16 @@
 name: Build and Release
 
 # Builds every installer and attaches them to a GitHub Release.
-# Push a tag such as v1.0.0 to publish, or run it by hand from the Actions tab.
+# A release is published automatically whenever the version in package.json
+# changes on main (the tag v<version> is created for you). You can also push a
+# tag such as v1.0.1 or run the workflow by hand from the Actions tab.
 on:
   push:
+    branches: [main]
     tags: ['v*']
+    paths:
+      - 'package.json'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
 
 permissions:
@@ -14,8 +20,31 @@ env:
   NODE_VERSION: '24'
 
 jobs:
+  version:
+    name: Check version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v$(node -p "require('./package.json').version")"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
   web:
     name: Web build and HarmonyOS project
+    needs: version
+    if: needs.version.outputs.publish == 'true' || github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,6 +69,8 @@ jobs:
 
   desktop:
     name: Desktop (${{ matrix.name }})
+    needs: version
+    if: needs.version.outputs.publish == 'true' || github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
     strategy:
       fail-fast: false
       matrix:
@@ -85,6 +116,8 @@ jobs:
 
   android:
     name: Android
+    needs: version
+    if: needs.version.outputs.publish == 'true' || github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     env:
       HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
@@ -127,6 +160,8 @@ jobs:
 
   ios:
     name: iOS
+    needs: version
+    if: needs.version.outputs.publish == 'true' || github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -153,8 +188,8 @@ jobs:
 
   release:
     name: Publish GitHub Release
-    needs: [web, desktop, android, ios]
-    if: ${{ always() && startsWith(github.ref, 'refs/tags/v') && needs.web.result == 'success' }}
+    needs: [version, web, desktop, android, ios]
+    if: ${{ always() && needs.web.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -167,7 +202,9 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          name: Codexus Vector ${{ github.ref_name }}
+          tag_name: ${{ needs.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Codexus Vector ${{ needs.version.outputs.tag }}
           body_path: docs/RELEASE_NOTES.md
           files: artifacts/*
           fail_on_unmatched_files: false
