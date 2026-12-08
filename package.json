@@ -63,8 +63,7 @@
         "ext": "cxv",
         "name": "Codexus Vector Document",
         "description": "Codexus Vector Document",
-        "role": "Editor",
-        "icon": "icon"
+        "role": "Editor"
       },
       {
         "ext": "svg",
