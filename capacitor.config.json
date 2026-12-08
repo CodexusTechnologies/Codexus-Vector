@@ -1,0 +1,14 @@
+{
+  "appId": "com.codexus.vector",
+  "appName": "Codexus Vector",
+  "webDir": "dist",
+  "backgroundColor": "#14162a",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#14162a"
+  }
+}

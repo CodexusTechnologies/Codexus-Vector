@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Codexus Vector</string>
+    <string name="title_activity_main">Codexus Vector</string>
+    <string name="package_name">com.codexus.vector</string>
+    <string name="custom_url_scheme">com.codexus.vector</string>
+</resources>

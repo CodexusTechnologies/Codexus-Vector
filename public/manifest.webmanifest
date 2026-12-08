@@ -1,0 +1,13 @@
+{
+  "name": "Codexus Vector",
+  "short_name": "Codexus Vector",
+  "description": "Professional vector design studio by Codexus Technologies.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1f2236",
+  "theme_color": "#1f2236",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }
+  ]
+}
